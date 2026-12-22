@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPV | Spin Draft 2026-27</title>
+<meta name="description" content="Spin for three comparable players each round, pick one using only contracts, stay under the cap, then reveal your team's EPV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b3b2c'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23cfe84a' font-family='Arial Narrow,Arial'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--good:#0f7a4f;--bad:#b23a2e}
+.tmast .big{font:800 clamp(64px,12vw,120px)/.84 var(--head);text-transform:uppercase;margin:14px 0 16px}
+.btn{display:inline-block;border:2px solid var(--ink);background:var(--lime);color:var(--ink);font:800 20px/1 var(--head);letter-spacing:.06em;text-transform:uppercase;padding:14px 26px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--lime)}
+.btn:disabled{background:var(--wash);border-color:var(--rule2);color:#aab1a9;cursor:not-allowed}
+.btn.ghost{background:var(--paper)}
+.btn.sm{font-size:15px;padding:10px 16px}
+.intro{padding:34px 0 10px;max-width:880px}
+.intro h2{margin:0 0 10px;font:800 clamp(30px,5vw,46px)/.98 var(--head);text-transform:uppercase}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px 0 26px}
+.steps div{border-top:3px solid var(--ink);padding-top:10px}
+.steps b{display:block;font:800 22px/1 var(--head);text-transform:uppercase;margin-bottom:6px;color:var(--green2)}
+.steps p{margin:0;font-size:14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cta small{font:400 12px var(--mono);color:var(--mute)}
+
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:34px;padding-top:26px;align-items:start}
+.round{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.round h2{margin:0;font:800 clamp(34px,5vw,52px)/.9 var(--head);text-transform:uppercase}
+.round .tier{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green2);text-align:right}
+.round .tier span{display:block;color:var(--mute);font-weight:400;letter-spacing:.04em;text-transform:none;margin-top:3px}
+.budget{margin:16px 0 4px}
+.bar2{display:flex;height:18px;background:var(--wash);border:1px solid var(--rule2);position:relative}
+.bar2 i{display:block;height:100%}
+.bar2 .spent{background:var(--good)}
+.bar2 .resv{background:repeating-linear-gradient(135deg,#c9cfc7 0 5px,#e1e5de 5px 10px)}
+.blabels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:8px;font:500 12px var(--mono);color:var(--mute)}
+.blabels b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 14px;min-height:250px}
+.card{border:2px solid var(--ink);background:var(--paper);padding:16px 14px 14px;display:flex;flex-direction:column;gap:6px;position:relative}
+.card .nm{font:800 30px/.98 var(--head);text-transform:uppercase;color:var(--ink);min-height:60px}
+.card .meta{font:500 12px var(--mono);color:var(--mute);letter-spacing:.04em}
+.card .sal{font:800 46px/1 var(--head);color:var(--ink);margin-top:8px}
+.card .band{display:inline-block;align-self:flex-start;font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border:1.5px solid var(--ink)}
+.card .why{font:500 11.5px/1.35 var(--mono);color:var(--bad);min-height:30px}
+.card .btn{margin-top:auto;width:100%;text-align:center;padding:12px 10px}
+.card.dim{border-color:var(--rule2);background:var(--wash)}
+.card.dim .nm,.card.dim .sal{color:#98a097}
+.card.spin .nm,.card.spin .sal{color:#9aa39d}
+.card.land{animation:land .35s ease-out}
+@keyframes land{from{transform:translateY(-10px);opacity:.3}to{transform:none;opacity:1}}
+.ready{border:2px dashed var(--rule2);padding:46px 20px;text-align:center;margin:22px 0 14px;background:var(--wash)}
+.ready p{margin:0 0 16px;font:500 13px var(--mono);color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.actions small{font:500 12px var(--mono);color:var(--mute)}
+aside.roster{border:2px solid var(--ink);position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;background:var(--paper)}
+aside.roster .ph{background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}
+aside.roster .ph h3{margin:0;font:800 22px/1 var(--head);text-transform:uppercase}
+aside.roster .ph span{font:600 13px var(--mono);color:var(--lime)}
+.rrow{display:grid;grid-template-columns:24px minmax(0,1fr) 66px;gap:8px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--rule)}
+.rrow .n{font:500 12px var(--mono);color:var(--mute)}
+.rrow b{display:block;font:700 18px/1.05 var(--head);text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow span{font:400 11px var(--mono);color:var(--mute)}
+.rrow .s{font:500 12.5px var(--mono);text-align:right}
+.rrow.empty b{color:#c5cbc3;font-weight:600}
+.pos{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px}
+.pos span{font:500 11px var(--mono);padding:3px 7px;border:1px solid var(--rule2)}
+.pos span b{color:var(--ink)}
+
+/* results */
+.res{padding-top:26px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:22px}
+.hero h2{margin:0;font:800 clamp(40px,7vw,76px)/.9 var(--head);text-transform:uppercase}
+.hero p{margin:10px 0 0;max-width:520px}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.score>div{border:1.5px solid var(--rule2);padding:10px 8px;text-align:center}
+.score .k{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.score .v{font:800 40px/1 var(--head);margin:6px 0 3px}
+.score .s{font:400 10.5px/1.3 var(--mono);color:var(--mute)}
+.score>.hl{background:var(--green);border-color:var(--green)}
+.score .hl .k,.score .hl .s{color:#a9cdbc}.score .hl .v{color:var(--lime)}
+.neg{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chip2{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 10px;border:2px solid var(--ink)}
+.chip2.ok{background:var(--lime)}.chip2.no{background:#fff3f1;border-color:var(--bad);color:var(--bad)}
+.revealbar{padding:22px 0;text-align:center}
+.prow2{display:grid;grid-template-columns:34px minmax(0,1.3fr) 90px 100px minmax(0,1.6fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.prow2 .n{font:500 14px var(--mono);color:var(--mute)}
+.prow2 .nm b{display:block;font:700 24px/1 var(--head);text-transform:uppercase;color:var(--ink)}
+.prow2 .nm span{font:400 12px var(--mono);color:var(--mute)}
+.prow2 .sal{font:500 14px var(--mono);text-align:right}
+.prow2 .ev{font:800 30px/1 var(--head);text-align:right;transition:opacity .4s}
+.prow2 .ev.hid{opacity:.15}
+.prow2 .pass{font:400 12px/1.45 var(--mono);color:var(--mute)}
+.prow2 .pass b{color:var(--ink);font-weight:600}
+.prow2 .tag{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.tag.best{color:var(--good)}.tag.miss{color:var(--bad)}
+.thd{display:grid;grid-template-columns:34px minmax(0,1.3fr) 90px 100px minmax(0,1.6fr);gap:14px;padding:12px 0 8px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--rule2)}
+.thd div:nth-child(3),.thd div:nth-child(4){text-align:right}
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr}
+  aside.roster{position:static;max-height:none}
+  .cards{grid-template-columns:1fr}
+  .card{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .card .nm{min-height:0;flex:1 1 100%}
+  .card .btn{margin-top:6px}
+  .steps,.hero{grid-template-columns:1fr}
+  .prow2,.thd{grid-template-columns:26px minmax(0,1fr) 70px}
+  .prow2 .sal,.thd div:nth-child(3){display:none}
+  .prow2 .pass{grid-column:2/-1}
+  .thd div:nth-child(5){display:none}
+}
+@media (prefers-reduced-motion:reduce){.card.land{animation:none}}
+</style>
+</head>
+<body>
+<header class="mast tmast">
+  <div class="wrap">
+    <nav class="nav" aria-label="Site"><a class="wm" href="index.html" style="border:0;padding:0;color:#fff;font:800 22px/1 var(--head);letter-spacing:.04em">EPV<b style="color:var(--lime)">.</b></a><a href="index.html">Players</a><a href="draft.html" class="on" aria-current="page">Spin Draft</a><a href="trends.html">Trends</a></nav>
+    <div class="kicker">NBA &middot; <b>2026-27</b> season &middot; Salary cap <b id="capk"></b></div>
+    <div class="big">Spin Draft</div>
+    <p class="tag">Spin for three comparable players, pick one using only their contract, and try to build a great team without blowing the cap. Ratings stay hidden until the end.</p>
+  </div>
+</header>
+
+<div class="wrap" id="app"></div>
+
+<footer>
+  <div class="wrap">
+    <p><b>How it is built.</b> The 13 rounds are a fixed mix of tiers (2 franchise, 3 star, 3 starter, 3 rotation, 2 bench) shuffled into a random order, so you never get a run of max-level rounds. Each spin shows three players from the same EPV tier who are neighbors in the rankings, so they are close in quality. Only contracts are visible until the reveal.</p>
+    <p>The game keeps your budget alive: it holds back enough cap room for the cheapest players still available in every remaining round, and any pick that would break that is disabled. A draft is always finishable under the cap. Everyone who plays the same date, or opens the same shared link, gets the same spins.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '') + (t==='-0.0' ? '0.0' : t); };
+const M = n => '$' + (Math.abs(n)/1e6).toFixed(1) + 'M';
+const ctLabel = k => (CT.find(c=>c.key===k)||{label:k}).label;
+$('capk').textContent = M(CAP.cap);
+
+/* ---------- pool and tiers ---------- */
+const POOL = DATA.filter(d => d.sal != null).sort((a,b) => b.epv - a.epv || a.n.localeCompare(b.n));
+const TIERDEF = [
+  { k:'franchise', name:'Franchise', n:2, to:.08, desc:'The league\'s very best players' },
+  { k:'star',      name:'Star',      n:3, to:.25, desc:'All-Star level and just below' },
+  { k:'starter',   name:'Starter',   n:3, to:.50, desc:'Solid starters and high-end rotation' },
+  { k:'rotation',  name:'Rotation',  n:3, to:.75, desc:'Rotation players and role starters' },
+  { k:'bench',     name:'Bench',     n:2, to:1.0, desc:'End of the rotation and developmental players' },
+];
+let prev = 0;
+const TIERS = TIERDEF.map(t => { const end = Math.round(POOL.length * t.to); const list = POOL.slice(prev, end); prev = end; return Object.assign({}, t, { list }); });
+const TIERIDX = {}; TIERS.forEach((t,i) => t.list.forEach(p => TIERIDX[p.n] = i));
+const ROUNDS = 13;
+const BYNAME = Object.fromEntries(POOL.map(p => [p.n, p]));
+
+/* ---------- seeded randomness ---------- */
+function hash32(str){ let h = 1779033703 ^ str.length; for (let i = 0; i < str.length; i++){ h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^= h >>> 16) >>> 0; }
+function rng(str){ let a = hash32(str); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(arr, r){ const a = arr.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- game state ---------- */
+let G = null;   // { seed, order[], roster[], log[], round, attempt, respins, opts[], spun }
+const MAXRESPINS = 2;
+let WINW = 17;   // width of the EPV-neighbor window each spin draws from
+function newGame(seed){
+  const comp = []; TIERDEF.forEach((t,i) => { for (let k = 0; k < t.n; k++) comp.push(i); });
+  return { seed:String(seed), order: shuffled(comp, rng(seed + '-order')), roster:[], log:[], round:0, attempt:0, respins:MAXRESPINS, opts:null, spun:false, done:false };
+}
+const payroll = g => g.roster.reduce((s,n) => s + BYNAME[n].sal, 0);
+// cap room that must be held back so every remaining round still has an affordable player
+function reserveAfter(g, round, exclude){
+  const need = {}; for (let r = round + 1; r < ROUNDS; r++) need[g.order[r]] = (need[g.order[r]] || 0) + 1;
+  const taken = new Set(g.roster); if (exclude) taken.add(exclude);
+  let sum = 0;
+  for (const t in need){ const sal = TIERS[t].list.filter(p => !taken.has(p.n)).map(p => p.sal).sort((a,b) => a-b); for (let i = 0; i < need[t]; i++) sum += (sal[i] != null ? sal[i] : 0); }
+  return sum;
+}
+const affordable = (g, p) => payroll(g) + p.sal + reserveAfter(g, g.round, p.n) <= CAP.cap;
+function drawOptions(g, round, attempt){
+  const r = rng(g.seed + '-r' + round + '-a' + attempt);
+  const taken = new Set(g.roster);
+  const tier = TIERS[g.order[round]];
+  const list = tier.list.filter(p => !taken.has(p.n));
+  const anchor = Math.floor(r() * list.length);
+  // three players drawn at random from a window of neighbors around the anchor (close in EPV, not identical)
+  const half = Math.floor(WINW / 2);
+  const win = list.map((p,i) => ({ p, i, d: Math.abs(i - anchor) })).filter(x => x.d <= half);
+  const byDist = list.map((p,i) => ({ p, i, d: Math.abs(i - anchor) + i * 1e-6 })).sort((a,b) => a.d - b.d);
+  let pick = shuffled(win, r).slice(0, 3);
+  if (pick.length < 3) pick = byDist.slice(0, 3);
+  const saved = g.round; g.round = round;
+  if (!pick.some(x => affordable(g, x.p))){
+    const cheap = byDist.filter(x => affordable(g, x.p));
+    if (cheap.length){ pick = pick.slice(0, 2).concat(cheap[0]); }
+    else { const any = POOL.filter(p => !taken.has(p.n) && affordable(g, p)).sort((a,b) => a.sal - b.sal)[0]; if (any) pick = pick.slice(0, 2).concat({ p:any, i:-1 }); }
+  }
+  g.round = saved;
+  return shuffled(pick.map(x => x.p), r);
+}
+
+/* ---------- team math (same as builder) ---------- */
+const wavg = (arr, key) => { let s = 0, w = 0; for (const p of arr){ const m = p.mpg || 1; s += p[key] * m; w += m; } return w ? s / w : 0; };
+const TEAMVALS = (() => { const g = {}; DATA.forEach(d => (g[d.t] = g[d.t] || []).push(d)); const o = { epv: [], off: [], def: [] }; Object.values(g).forEach(a => { o.epv.push(wavg(a,'epv')); o.off.push(wavg(a,'off')); o.def.push(wavg(a,'def')); }); return o; })();
+const below = (v, arr) => arr.filter(x => x < v).length;
+function bestHindsight(g){
+  const opts = g.log.map(l => l.opts.map(n => BYNAME[n]));
+  let best = -1e9, bestPath = null; const path = new Array(ROUNDS), used = new Set();
+  (function dfs(r, pay, se, sm){
+    if (r === ROUNDS){ const v = se / sm; if (v > best){ best = v; bestPath = path.slice(); } return; }
+    for (let i = 0; i < 3; i++){ const p = opts[r][i]; if (!p || used.has(p.n) || pay + p.sal > CAP.cap) continue; used.add(p.n); path[r] = p; dfs(r + 1, pay + p.sal, se + p.epv * p.mpg, sm + p.mpg); used.delete(p.n); }
+  })(0, 0, 0, 0);
+  return { value: best, path: bestPath };
+}
+
+/* ---------- rendering ---------- */
+const app = $('app');
+let spinning = false;
+function bandChip(p){ return `<span class="band">${esc(ctLabel(p.ct))}</span>`; }
+function renderIntro(){
+  const today = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  app.innerHTML = `<section class="intro">
+    <h2>Build a roster one spin at a time</h2>
+    <div class="steps">
+      <div><b>1. Spin</b><p>Every round shows three players from the same EPV tier. You see their name, position, age and contract. Their EPV is hidden.</p></div>
+      <div><b>2. Pick one</b><p>Choose with your basketball brain and your cap sheet. You get 2 re-spins in the whole draft. The game never lets you spend yourself out of the cap, but real teams must also reach the salary floor.</p></div>
+      <div><b>3. Reveal</b><p>After 13 picks the ratings appear: your team's offense, defense and overall EPV, how it ranks against the real teams, and what the best picks would have been.</p></div>
+    </div>
+    <div class="cta"><button class="btn" id="startDaily">Play today's draft</button><button class="btn ghost" id="startRandom">Random draft</button><small>Today's draft is the same for everyone who plays it.</small></div>
+    <p style="margin:22px 0 0;font:400 13px var(--mono);color:var(--mute)">Prefer to pick freely? Try the <a href="builder.html" style="color:var(--green2)">free-build sandbox</a>.</p>
+  </section>`;
+  $('startDaily').onclick = () => start(today);
+  $('startRandom').onclick = () => start(String(Math.floor(Math.random() * 900000 + 100000)));
+}
+function start(seed){ G = newGame(seed); history.replaceState(null, '', '#s=' + G.seed); renderDraft(); }
+
+function budgetHTML(g){
+  const pay = payroll(g), reserve = reserveAfter(g, g.round - 1 + 0, null);
+  const cap = CAP.cap, spentW = pay / cap * 100, resW = Math.min(100 - spentW, reserve / cap * 100);
+  const free = Math.max(0, cap - pay - reserve);
+  return `<div class="budget"><div class="bar2"><i class="spent" style="width:${spentW}%"></i><i class="resv" style="width:${resW}%"></i></div>
+    <div class="blabels"><span>Spent <b>${M(pay)}</b></span><span>Held back for later rounds <b>${M(reserve)}</b></span><span>Free to spend <b>${M(free)}</b></span><span>Cap <b>${M(cap)}</b></span></div></div>`;
+}
+function rosterHTML(g){
+  const rows = []; for (let i = 0; i < ROUNDS; i++){ const n = g.roster[i], p = n && BYNAME[n];
+    rows.push(p ? `<div class="rrow"><div class="n">${i+1}</div><div><b>${esc(p.n)}</b><span>${esc(p.p)} / ${p.a} / ${esc(ctLabel(p.ct))}</span></div><div class="s">${M(p.sal)}</div></div>`
+               : `<div class="rrow empty"><div class="n">${i+1}</div><div><b>Round ${i+1}</b><span>${i === g.round ? 'on the clock' : 'to come'}</span></div><div></div></div>`); }
+  const pc = {}; g.roster.forEach(n => pc[BYNAME[n].p] = (pc[BYNAME[n].p] || 0) + 1);
+  return `<aside class="roster"><div class="ph"><h3>Your picks</h3><span>${g.roster.length} / ${ROUNDS}</span></div>${rows.join('')}<div class="pos">${['PG','SG','SF','PF','C'].map(p => `<span>${p} <b>${pc[p]||0}</b></span>`).join('')}</div></aside>`;
+}
+function cardsHTML(g){
+  if (!g.spun) return `<div class="ready"><p>Round ${g.round + 1} is a <b>${esc(TIERS[g.order[g.round]].name)}</b> round.</p><button class="btn" id="spin">Spin</button></div>`;
+  return `<div class="cards">` + g.opts.map((p,i) => {
+    const ok = affordable(g, p);
+    return `<div class="card land ${ok ? '' : 'dim'}"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.t)} / ${esc(p.p)} / age ${p.a}</div>${bandChip(p)}<div class="sal">${M(p.sal)}</div><div class="why">${ok ? '' : 'Would leave too little cap room for the rounds still to come.'}</div><button class="btn sm" data-pick="${i}" ${ok ? '' : 'disabled'}>Draft him</button></div>`;
+  }).join('') + `</div><div class="actions"><button class="btn ghost sm" id="respin" ${g.respins ? '' : 'disabled'}>Re-spin (${g.respins} left)</button><small>Ratings are hidden until all 13 picks are made.</small></div>`;
+}
+function renderDraft(){
+  const g = G, tier = TIERS[g.order[g.round]];
+  app.innerHTML = `<div class="stage"><section>
+    <div class="round"><h2>Round ${g.round + 1} <small style="font-size:.45em;color:var(--mute);font-family:var(--mono);letter-spacing:.06em">of ${ROUNDS}</small></h2><div class="tier">${esc(tier.name)} tier<span>${esc(tier.desc)}</span></div></div>
+    ${budgetHTML(g)}
+    <div id="board">${cardsHTML(g)}</div>
+  </section>${rosterHTML(g)}</div>`;
+  bindBoard();
+}
+function bindBoard(){
+  const sp = $('spin'); if (sp) sp.onclick = () => doSpin(false);
+  const rs = $('respin'); if (rs) rs.onclick = () => { if (G.respins > 0 && !spinning){ G.respins--; G.attempt++; doSpin(true); } };
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => pick(+b.dataset.pick));
+}
+function doSpin(isRespin){
+  if (spinning) return; spinning = true;
+  const g = G; g.opts = drawOptions(g, g.round, g.attempt);
+  const board = $('board'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish = () => { spinning = false; g.spun = true; renderDraft(); };
+  if (reduce){ finish(); return; }
+  board.innerHTML = `<div class="cards">` + [0,1,2].map(i => `<div class="card spin" data-s="${i}"><div class="nm">&nbsp;</div><div class="meta">spinning</div><div class="sal">$--</div></div>`).join('') + `</div>`;
+  const cards = board.querySelectorAll('.card'); const stop = [650, 900, 1150]; const t0 = performance.now();
+  const iv = setInterval(() => {
+    const el = performance.now() - t0;
+    cards.forEach((c,i) => { if (el < stop[i]){ const q = POOL[Math.floor(Math.random() * POOL.length)]; c.querySelector('.nm').textContent = q.n; c.querySelector('.sal').textContent = M(q.sal); } else { const p = g.opts[i]; c.classList.remove('spin'); c.querySelector('.nm').textContent = p.n; c.querySelector('.sal').textContent = M(p.sal); c.querySelector('.meta').textContent = p.t + ' / ' + p.p + ' / age ' + p.a; } });
+    if (el >= stop[2] + 60){ clearInterval(iv); finish(); }
+  }, 65);
+}
+function pick(i){
+  const g = G; const p = g.opts[i]; if (!p || !affordable(g, p)) return;
+  g.log.push({ a: g.attempt, i, opts: g.opts.map(x => x.n) });
+  g.roster.push(p.n); g.round++; g.attempt = 0; g.spun = false; g.opts = null;
+  if (g.round >= ROUNDS){ g.done = true; writeShare(); renderResults(false); } else renderDraft();
+}
+function writeShare(){ history.replaceState(null, '', '#s=' + G.seed + '&p=' + G.log.map(l => l.a + '.' + l.i).join('-')); }
+
+function renderResults(revealed){
+  const g = G, players = g.roster.map(n => BYNAME[n]), pay = payroll(g);
+  const off = wavg(players,'off'), def = wavg(players,'def'), epv = wavg(players,'epv');
+  const hind = bestHindsight(g);
+  const beats = below(epv, TEAMVALS.epv);
+  const pc = {}; players.forEach(p => pc[p.p] = (pc[p.p] || 0) + 1);
+  const balanced = ((pc.PG||0) + (pc.SG||0)) >= 2 && ((pc.PF||0) + (pc.C||0)) >= 2;
+  const gap = hind.value - epv;
+  const rows = players.map((p,i) => {
+    const l = g.log[i], others = l.opts.filter(n => n !== p.n).map(n => BYNAME[n]);
+    const bestOpt = [p].concat(others).sort((a,b) => b.epv - a.epv)[0];
+    const tag = bestOpt.n === p.n ? '<span class="tag best">Best of the three</span>' : '<span class="tag miss">' + esc(bestOpt.n) + ' was higher</span>';
+    return `<div class="prow2"><div class="n">${i+1}</div><div class="nm"><b>${esc(p.n)}</b><span>${esc(p.t)} / ${esc(p.p)} / ${esc(TIERS[TIERIDX[p.n]].name)} tier</span></div>
+      <div class="sal">${M(p.sal)}</div><div class="ev ${revealed ? '' : 'hid'} ${p.epv < 0 ? 'neg' : ''}" data-ev>${revealed ? fmtE(p.epv) : '???'}</div>
+      <div class="pass">${tag}<br>Passed on: ${others.map(o => `<b>${esc(o.n)}</b> ${revealed ? fmtE(o.epv) : '???'} (${M(o.sal)})`).join(', ')}</div></div>`;
+  }).join('');
+  const link = location.href;
+  app.innerHTML = `<section class="res">
+    <div class="hero"><div><h2>${revealed ? 'Your team' : 'Draft complete'}</h2><p>${revealed ? `Your roster rates ${fmtE(epv)} overall and beats ${beats} of 30 current teams. From these exact spins, the best possible picks would have scored ${fmtE(hind.value)}.` : `All 13 picks are in, with ${M(CAP.cap - pay)} of cap room to spare. The ratings have been hidden the whole time. Ready?`}</p></div>
+      <div class="score"><div class="hl"><div class="k">Overall EPV</div><div class="v ${revealed && epv < 0 ? 'neg' : ''}">${revealed ? fmtE(epv) : '--'}</div><div class="s">${revealed ? 'beats ' + beats + ' of 30 teams' : '&nbsp;'}</div></div>
+      <div><div class="k">Offense</div><div class="v">${revealed ? fmtE(off) : '--'}</div><div class="s">${revealed ? 'beats ' + below(off, TEAMVALS.off) + ' of 30' : '&nbsp;'}</div></div>
+      <div><div class="k">Defense</div><div class="v">${revealed ? fmtE(def) : '--'}</div><div class="s">${revealed ? 'beats ' + below(def, TEAMVALS.def) + ' of 30' : '&nbsp;'}</div></div></div></div>
+    <div class="chips"><span class="chip2 ok">Under the cap: ${M(pay)} of ${M(CAP.cap)}</span><span class="chip2 ${pay >= CAP.floor ? 'ok' : 'no'}">${pay >= CAP.floor ? 'Above the salary floor' : 'Below the ' + M(CAP.floor) + ' floor: owes ' + M(CAP.floor - pay)}</span><span class="chip2 ${balanced ? 'ok' : 'no'}">${balanced ? 'Balanced roster' : 'Thin at guard or big'}</span>${revealed ? `<span class="chip2 ${gap < 0.05 ? 'ok' : 'no'}">${gap < 0.05 ? 'Perfect draft' : fmtE(gap).replace('+','') + ' EPV left on the table'}</span>` : ''}</div>
+    ${revealed ? '' : '<div class="revealbar"><button class="btn" id="reveal">Reveal the ratings</button></div>'}
+    <div class="thd"><div>#</div><div>Player</div><div>Contract</div><div>EPV</div><div>Round review</div></div>${rows}
+    <div class="revealbar"><button class="btn" id="again">Draft again</button> <button class="btn ghost" id="copy">Copy my result</button><div class="actions" style="justify-content:center;margin-top:12px"><small id="copied"></small></div></div>
+  </section>`;
+  const rv = $('reveal'); if (rv) rv.onclick = () => { rv.disabled = true; const evs = [...app.querySelectorAll('[data-ev]')]; evs.forEach((el,i) => setTimeout(() => { el.textContent = fmtE(players[i].epv); el.classList.remove('hid'); if (players[i].epv < 0) el.classList.add('neg'); }, 160 * i)); setTimeout(() => renderResults(true), 160 * evs.length + 500); };
+  $('again').onclick = () => { history.replaceState(null, '', location.pathname); G = null; renderIntro(); window.scrollTo(0,0); };
+  $('copy').onclick = () => { const t = 'EPV Spin Draft: ' + fmtE(epv) + ' overall EPV, ' + M(pay) + ' payroll, beats ' + beats + ' of 30 teams. Try the same spins: ' + link; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $('copied').textContent = 'Copied. Anyone with the link gets the same spins.', () => $('copied').textContent = 'Copy the address bar to share this draft.'); };
+}
+
+/* ---------- boot: replay a shared link if present ---------- */
+function replay(seed, picks){
+  const g = newGame(seed);
+  for (let r = 0; r < ROUNDS; r++){
+    const [a, i] = (picks[r] || '').split('.').map(Number);
+    if (!(a >= 0 && i >= 0 && i < 3)) return null;
+    g.attempt = a; const opts = drawOptions(g, r, a); const p = opts[i];
+    g.round = r; if (!p || !affordable(g, p)) return null;
+    g.log.push({ a, i, opts: opts.map(x => x.n) }); g.roster.push(p.n);
+  }
+  g.round = ROUNDS; g.done = true; return g;
+}
+(function boot(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has('s') && h.has('p')){ const g = replay(h.get('s'), h.get('p').split('-')); if (g){ G = g; renderResults(true); return; } }
+  if (h.has('s')){ start(h.get('s')); return; }
+  renderIntro();
+})();
+</script>
+</body>
+</html>
