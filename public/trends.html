@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPV | Trends</title>
+<meta name="description" content="Monthly EPV risers and fallers, for players and teams.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b3b2c'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23cfe84a' font-family='Arial Narrow,Arial'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.tmast .big{font:800 clamp(64px,12vw,120px)/.84 var(--head);text-transform:uppercase;margin:14px 0 16px}
+.mtabs{display:flex;gap:0;margin:26px 0 0;border:2px solid var(--ink);width:max-content;max-width:100%}
+.mtabs button{background:transparent;border:0;padding:11px 18px;font:700 13px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.mtabs button+button{border-left:2px solid var(--ink)}
+.mtabs button.on{background:var(--ink);color:var(--lime)}
+.toolbar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding:22px 0 8px}
+.window{font:500 13px var(--mono);color:var(--mute)}
+.window b{color:var(--ink)}
+
+/* locked state */
+.lock{padding:34px 0 10px}
+.meter{display:grid;grid-template-columns:repeat(28,1fr);gap:4px;margin:14px 0 10px}
+.meter i{height:26px;background:var(--wash);border:1px solid var(--rule2);display:block}
+.meter i.f{background:var(--green2);border-color:var(--green2)}
+.meter i.today{background:var(--lime);border-color:var(--ink);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.lockhead{display:flex;flex-wrap:wrap;gap:8px 30px;align-items:baseline;justify-content:space-between}
+.lockhead h2{margin:0;font:800 clamp(34px,6vw,54px)/.95 var(--head);text-transform:uppercase;color:var(--ink)}
+.lockhead .when{font:600 13px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green2)}
+.lockp{max-width:640px;margin:10px 0 0;color:var(--body)}
+.loading{display:inline-flex;gap:3px;margin-left:6px}
+.loading i{width:6px;height:6px;background:var(--ink);display:block;animation:blink 1.2s infinite}
+.loading i:nth-child(2){animation-delay:.2s}.loading i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+.ghosts{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin:34px 0 8px}
+.gcol h3{margin:0 0 4px;font:800 34px/1 var(--head);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.gcol h3 em{font:600 11px var(--mono);letter-spacing:.14em;font-style:normal;padding:4px 7px;border:1.5px solid currentColor}
+.gcol.up h3{color:var(--green2)}.gcol.dn h3{color:var(--brick)}
+.gcol .cap{font:400 12px var(--mono);color:var(--mute);margin-bottom:8px}
+.grow{display:grid;grid-template-columns:34px 1fr 74px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--rule)}
+.grow .n{font:500 14px var(--mono);color:var(--mute)}
+.sk{height:14px;background:linear-gradient(90deg,var(--wash) 25%,#e6eae3 50%,var(--wash) 75%);background-size:200% 100%;animation:sh 1.8s linear infinite}
+.sk.s{height:9px;margin-top:7px;width:55%}
+@keyframes sh{to{background-position:-200% 0}}
+.grow .tbd{font:700 17px var(--mono);text-align:right;color:#b9c0b8;letter-spacing:.05em}
+.teamghost{margin:30px 0 8px}
+.teamghost h3{margin:0 0 12px;font:800 34px/1 var(--head);text-transform:uppercase}
+.tbars{display:grid;gap:8px}
+.tb{display:grid;grid-template-columns:90px 1fr 60px;gap:14px;align-items:center}
+.tb .t{font:600 12px var(--mono);letter-spacing:.08em;color:#b9c0b8}
+.tb .b{height:12px;background:var(--wash);position:relative}
+.tb .b::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--rule2)}
+.tb .b i{position:absolute;top:0;bottom:0;background:#dfe4dc}
+.tb .v{font:700 14px var(--mono);color:#b9c0b8;text-align:right}
+.notify{margin:34px 0 0;padding:18px 20px;background:var(--wash);border-left:6px solid var(--green2);font-size:14px}
+.notify b{font-family:var(--head);font-size:20px;text-transform:uppercase;letter-spacing:.02em}
+
+/* unlocked state */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:10px}
+.col h3{margin:0 0 4px;font:800 38px/1 var(--head);text-transform:uppercase}
+.col.up h3{color:var(--green2)}.col.dn h3{color:var(--brick)}
+.mrow{display:grid;grid-template-columns:34px minmax(0,1fr) 128px 84px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.mrow .n{font:500 14px var(--mono);color:var(--mute)}
+.mrow .nm b{display:block;font:700 22px/1.05 var(--head);text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .nm span{font:400 12px var(--mono);color:var(--mute)}
+.mrow .ft{font:500 13px var(--mono);color:var(--body);text-align:right;white-space:nowrap}
+.mrow .dl{font:700 20px var(--mono);text-align:right}
+.up .dl{color:var(--green2)}.dn .dl{color:var(--brick)}
+.mrow .tr{grid-column:2/-1;height:6px;background:var(--wash);position:relative;margin-top:-2px}
+.mrow .tr i{position:absolute;top:0;bottom:0;left:0}
+.up .tr i{background:var(--green2)}.dn .tr i{background:var(--brick)}
+.tteam{display:grid;grid-template-columns:34px 190px 1fr 110px 80px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.tteam .n{font:500 14px var(--mono);color:var(--mute)}
+.tteam .nm{font:700 20px/1.05 var(--head);text-transform:uppercase;color:var(--ink)}
+.div{position:relative;height:14px;background:var(--wash)}
+.div::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink)}
+.div i{position:absolute;top:0;bottom:0}
+.tteam .ft{font:500 13px var(--mono);text-align:right;color:var(--body)}
+.tteam .dl{font:700 18px var(--mono);text-align:right}
+.note{margin:22px 0 0;font:400 12.5px/1.5 var(--mono);color:var(--mute);max-width:820px}
+@media (max-width:860px){
+  .ghosts,.two{grid-template-columns:1fr;gap:26px}
+  .mrow{grid-template-columns:28px minmax(0,1fr) 78px}
+  .mrow .ft{display:none}
+  .tteam{grid-template-columns:28px 1fr 74px}
+  .tteam .div,.tteam .ft{display:none}
+  .meter{gap:2px}.meter i{height:20px}
+}
+</style>
+</head>
+<body>
+<header class="mast tmast">
+  <div class="wrap">
+    <nav class="nav" aria-label="Site"><a class="wm" href="index.html" style="border:0;padding:0;color:#fff;font:800 22px/1 var(--head);letter-spacing:.04em">EPV<b style="color:var(--lime)">.</b></a><a href="index.html">Players</a><a href="trends.html" class="on" aria-current="page">Trends</a><a href="builder.html">Team Builder</a></nav>
+    <div class="kicker">NBA &middot; <b>2026-27</b> season &middot; Monthly movement</div>
+    <div class="big">Trends</div>
+    <p class="tag">Who is climbing, who is sliding, and which teams are trending. EPV change over the last four weeks, for players and for teams.</p>
+  </div>
+</header>
+
+<div class="wrap" id="root"><div class="lock"><div class="lockhead"><h2>Loading<span class="loading"><i></i><i></i><i></i></span></h2></div></div></div>
+
+<footer>
+  <div class="wrap">
+    <p><b>How trends work.</b> Every Monday the site saves a snapshot of every player's EPV. Once four weeks of snapshots exist, this page compares today's EPV against the snapshot from at least four weeks ago and ranks the changes. Only players who qualify in both snapshots (20+ games, 12+ minutes per game) are compared.</p>
+    <p>Team trends average each team's qualifying players, weighted by minutes per game. Trades, injuries and roster moves change a team's number as well as performance.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '') + (t==='-0.0' ? '0.0' : t); };
+const MS = 86400000, WINDOW = 28;
+const day = d => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10));
+const pretty = (t, o) => new Date(t).toLocaleDateString('en-US', Object.assign({month:'short', day:'numeric', timeZone:'UTC'}, o||{}));
+const root = $('root');
+const state = { metric:1, view:'players' };   // 1=overall EPV, 2=offense, 3=defense (index into snapshot arrays)
+const METRICS = [null, 'Overall EPV', 'Offense', 'Defense'];
+const TEAMNAME = Object.fromEntries(TEAMS);
+
+fetch('history.json', {cache:'no-cache'}).then(r => r.json()).then(init).catch(() => lockedView([]));
+
+function init(H){
+  const snaps = (H.snapshots || []).slice().sort((a,b) => a.d < b.d ? -1 : 1);
+  if (!snaps.length) return lockedView(snaps);
+  const latest = snaps[snaps.length-1], latestT = day(latest.d);
+  const older = snaps.filter(s => latestT - day(s.d) >= WINDOW*MS);
+  if (!older.length) return lockedView(snaps);
+  const base = older[older.length-1];
+  window.__trend = { latest, base };
+  unlockedView();
+}
+
+/* ---------- locked ---------- */
+function lockedView(snaps){
+  const first = snaps.length ? day(snaps[0].d) : Date.now();
+  const last = snaps.length ? day(snaps[snaps.length-1].d) : Date.now();
+  const elapsed = Math.max(0, Math.min(WINDOW, Math.round((last - first)/MS)));
+  const target = first + WINDOW*MS;
+  const cells = Array.from({length:WINDOW}, (_,i) => `<i class="${i < elapsed ? 'f' : i === elapsed ? 'today' : ''}"></i>`).join('');
+  const ghostRows = (up) => [1,2,3,4,5].map((n,i) => `<div class="grow"><div class="n">${n}</div><div><div class="sk" style="width:${[78,64,71,58,66][i]}%"></div><div class="sk s"></div></div><div class="tbd">${up?'+':'-'}TBD</div></div>`).join('');
+  const bars = ['ATL','BOS','DEN','LAL','OKC','SAS'].map((t,i) => { const w=[34,22,42,15,38,28][i]; const left = i%2===0; return `<div class="tb"><div class="t">TBD</div><div class="b"><i style="${left?'left:50%':'right:50%'};width:${w}%"></i></div><div class="v">--</div></div>`; }).join('');
+  root.innerHTML = `
+  <section class="lock">
+    <div class="lockhead"><h2>Trends unlock in four weeks<span class="loading"><i></i><i></i><i></i></span></h2>
+      <div class="when">${snaps.length ? 'Tracking since ' + pretty(first) + ' &middot; unlocks ' + pretty(target) : 'Collecting the first snapshot'}</div></div>
+    <p class="lockp">EPV needs a month of history before it can say who is really rising or falling. Until then the page is collecting weekly snapshots of every player. One week of games is mostly noise, four weeks starts to look like a trend.</p>
+    <div class="meter" aria-label="${elapsed} of ${WINDOW} days collected">${cells}</div>
+    <div class="window"><b>Day ${Math.min(WINDOW, elapsed + 1)} of ${WINDOW}</b> &middot; ${snaps.length} snapshot${snaps.length===1?'':'s'} saved</div>
+    <div class="ghosts">
+      <div class="gcol up"><h3>Risers <em>COMING SOON</em></h3><div class="cap">Biggest EPV gains over the last four weeks</div>${ghostRows(true)}</div>
+      <div class="gcol dn"><h3>Fallers <em>COMING SOON</em></h3><div class="cap">Biggest EPV drops over the last four weeks</div>${ghostRows(false)}</div>
+    </div>
+    <div class="teamghost"><h3>Team movement <em style="font:600 11px var(--mono);letter-spacing:.14em;font-style:normal;padding:4px 7px;border:1.5px solid currentColor;vertical-align:middle">COMING SOON</em></h3><div class="tbars">${bars}</div></div>
+    <div class="notify"><b>What you will see here</b><br>The ten biggest risers and ten biggest fallers by EPV, switchable between overall, offense and defense, plus all 30 teams ranked by how much their rotation has improved or slipped.</div>
+  </section>`;
+}
+
+/* ---------- unlocked ---------- */
+function unlockedView(){ renderUnlocked(); }
+function movers(){
+  const { latest, base } = window.__trend, m = state.metric;
+  const out = [];
+  for (const name in latest.p){
+    const a = base.p[name], b = latest.p[name]; if (!a) continue;
+    out.push({ n:name, t:b[3], pos:b[4], from:a[m-1], to:b[m-1], d:+(b[m-1]-a[m-1]).toFixed(1) });
+  }
+  return out;
+}
+function teamMovers(){
+  const { latest, base } = window.__trend, m = state.metric;
+  const agg = snap => { const t = {}; for (const name in snap.p){ const r = snap.p[name]; const w = r[5] || 1; const k = r[3]; (t[k] = t[k] || {s:0,w:0}); t[k].s += r[m-1]*w; t[k].w += w; } const o = {}; for (const k in t) o[k] = t[k].s/t[k].w; return o; };
+  const A = agg(base), B = agg(latest), out = [];
+  for (const k in B) if (k in A) out.push({ t:k, from:A[k], to:B[k], d:B[k]-A[k] });
+  return out.sort((a,b) => b.d - a.d);
+}
+function renderUnlocked(){
+  const { latest, base } = window.__trend;
+  const days = Math.round((day(latest.d) - day(base.d))/MS);
+  let body = '';
+  if (state.view === 'players'){
+    const all = movers().sort((a,b) => b.d - a.d);
+    const ups = all.slice(0,10), dns = all.slice(-10).reverse();
+    const mx = Math.max(1, ...ups.map(x=>Math.abs(x.d)), ...dns.map(x=>Math.abs(x.d)));
+    const row = (x,i,cls) => `<div class="mrow"><div class="n">${i+1}</div><div class="nm"><b>${esc(x.n)}</b><span>${esc(x.t)} / ${esc(x.pos)}</span></div><div class="ft">${fmtE(x.from)} &rarr; ${fmtE(x.to)}</div><div class="dl">${fmtE(x.d)}</div><div class="tr"><i style="width:${Math.min(100,Math.abs(x.d)/mx*100)}%"></i></div></div>`;
+    body = `<div class="two"><div class="col up"><h3>Risers</h3>${ups.map((x,i)=>row(x,i)).join('')}</div><div class="col dn"><h3>Fallers</h3>${dns.map((x,i)=>row(x,i)).join('')}</div></div>
+      <p class="note">${all.length} players qualified in both snapshots. Change in ${METRICS[state.metric]} points, ${pretty(day(base.d))} to ${pretty(day(latest.d))}.</p>`;
+  } else {
+    const t = teamMovers(); const mx = Math.max(1, ...t.map(x=>Math.abs(x.d)));
+    body = `<div style="margin-top:12px">` + t.map((x,i) => { const w = Math.abs(x.d)/mx*50; const col = x.d>=0 ? 'var(--green2)' : 'var(--brick)'; return `<div class="tteam"><div class="n">${i+1}</div><div class="nm">${esc(TEAMNAME[x.t]||x.t)}</div><div class="div"><i style="${x.d>=0?'left:50%':'right:50%'};width:${w}%;background:${col}"></i></div><div class="ft">${fmtE(x.from)} &rarr; ${fmtE(x.to)}</div><div class="dl" style="color:${col}">${fmtE(x.d)}</div></div>`; }).join('') + `</div>
+      <p class="note">Minutes-weighted ${METRICS[state.metric]} of each team's qualifying players. Roster moves and injuries count, so a team can move without anyone playing better or worse.</p>`;
+  }
+  root.innerHTML = `
+    <div class="toolbar">
+      <div class="mtabs" role="group" aria-label="View"><button data-v="players" class="${state.view==='players'?'on':''}">Players</button><button data-v="teams" class="${state.view==='teams'?'on':''}">Teams</button></div>
+      <div class="mtabs" role="group" aria-label="Metric" style="margin:0">${[1,2,3].map(m=>`<button data-m="${m}" class="${state.metric===m?'on':''}">${METRICS[m]}</button>`).join('')}</div>
+    </div>
+    <div class="window">Window: <b>${pretty(day(base.d))} to ${pretty(day(latest.d))}</b> (${days} days)</div>${body}`;
+  root.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { state.view = b.dataset.v; renderUnlocked(); });
+  root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { state.metric = +b.dataset.m; renderUnlocked(); });
+}
+</script>
+</body>
+</html>

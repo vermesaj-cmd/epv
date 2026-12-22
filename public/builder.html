@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPV | Team Builder 2026-27</title>
+<meta name="description" content="Build a realistic NBA roster under the 2026-27 salary cap and see its offensive, defensive and overall EPV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b3b2c'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23cfe84a' font-family='Arial Narrow,Arial'%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.tmast .big{font:800 clamp(64px,12vw,120px)/.84 var(--head);text-transform:uppercase;margin:14px 0 6px}
+:root{--good:#0f7a4f;--bad:#b23a2e}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:36px;align-items:start;padding-top:26px}
+.panel{position:sticky;top:14px;border:2px solid var(--ink);background:var(--paper);max-height:calc(100vh - 28px);overflow-y:auto}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:10px 14px}
+.ph h2{margin:0;font:800 24px/1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.ph .cnt{font:600 13px var(--mono);color:var(--lime)}
+.pb{padding:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools select,.tools button{height:34px;border:1.5px solid var(--ink);background:var(--paper);padding:0 10px;font:600 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tools select{flex:1;min-width:140px}
+.tools button:hover{background:var(--ink);color:var(--lime)}
+
+/* status */
+.status{padding:12px 14px;margin:0 0 14px;color:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.status.good{background:var(--good)}.status.bad{background:var(--bad)}.status.idle{background:#6b746d}
+.status b{font:800 26px/1 var(--head);text-transform:uppercase;letter-spacing:.02em}
+.status span{font:500 12px/1.3 var(--mono);text-align:right}
+.pay{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.pay b{font:800 40px/1 var(--head);color:var(--ink)}
+.pay span{font:500 12px var(--mono);color:var(--mute)}
+.gauge{position:relative;height:16px;background:var(--wash);border:1px solid var(--rule2);margin:38px 0 38px}
+.gauge .fill{position:absolute;left:0;top:0;bottom:0;background:var(--good);transition:width .25s,background .25s}
+.gauge .fill.bad{background:var(--bad)}
+.mk{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.mk label{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:500 9.5px/1.15 var(--mono);color:var(--mute);text-align:center;white-space:nowrap;letter-spacing:.04em}
+.mk label b{display:block;color:var(--ink);font-weight:600}
+.mk.u label{top:auto;bottom:26px}
+.mk.ra label{left:auto;right:-1px;transform:none;text-align:right}
+.mk.la label{left:-1px;transform:none;text-align:left}
+.ratings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.rt{border:1.5px solid var(--rule2);padding:10px 8px;text-align:center}
+.rt .k{font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rt .v{font:800 38px/1 var(--head);margin:6px 0 4px;color:var(--ink)}
+.rt .v.neg{color:var(--bad)}
+.rt .s{font:400 10.5px/1.3 var(--mono);color:var(--mute)}
+.rt.hl{background:var(--green);border-color:var(--green)}
+.rt.hl .k,.rt.hl .s{color:#a9cdbc}.rt.hl .v{color:var(--lime)}.rt.hl .v.neg{color:#ff9d8f}
+.mix{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.mix span{font:500 11px var(--mono);padding:4px 8px;border:1px solid var(--rule2);color:var(--body)}
+.mix span b{color:var(--ink)}
+.warn{margin:0 0 12px;padding:10px 12px;background:#fff3f1;border-left:5px solid var(--bad);font:500 12.5px/1.45 var(--mono);color:#7a2a22;display:none}
+.warn.show{display:block}
+.msg{margin:0 0 12px;padding:10px 12px;background:var(--wash);border-left:5px solid var(--green2);font:500 12.5px/1.45 var(--mono);display:none}
+.msg.show{display:block}
+.slots{border-top:1px solid var(--rule2)}
+.slot{display:grid;grid-template-columns:26px minmax(0,1fr) 54px 74px 28px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.slot .n{font:500 12px var(--mono);color:var(--mute)}
+.slot .nm b{display:block;font:700 18px/1.05 var(--head);text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .nm span{font:400 11px var(--mono);color:var(--mute)}
+.slot .e{font:700 14px var(--mono);text-align:right}
+.slot .s{font:500 12px var(--mono);text-align:right;color:var(--body)}
+.slot button{border:0;background:transparent;cursor:pointer;font:700 18px/1 var(--mono);color:var(--mute)}
+.slot button:hover{color:var(--bad)}
+.slot.empty .nm b{color:#c3c9c1;font-weight:600}
+.slot.opt .nm span{color:#a9b0a8}
+.pos-neg{color:var(--bad)}
+
+/* picker */
+.pfilters{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr 1fr;gap:14px;align-items:end;padding:6px 0 12px;border-bottom:2px solid var(--ink)}
+.pfilters .f label{margin-bottom:5px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 70px 90px 82px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.prow .nm b{display:block;font:700 21px/1.05 var(--head);text-transform:uppercase;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .nm span{font:400 12px var(--mono);color:var(--mute)}
+.prow .e{font:700 16px var(--mono);text-align:right}
+.prow .e small{display:block;font:400 10.5px var(--mono);color:var(--mute)}
+.prow .s{font:500 13px var(--mono);text-align:right}
+.add{height:34px;border:1.5px solid var(--ink);background:var(--paper);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.add:hover:not(:disabled){background:var(--lime)}
+.add:disabled{border-color:var(--rule2);color:#aab1a9;cursor:not-allowed;background:var(--wash)}
+.add.in{background:var(--green2);color:#fff;border-color:var(--green2)}
+.rules{margin:26px 0 0;padding:16px 18px;background:var(--wash);font-size:13.5px}
+.rules b{font:800 20px var(--head);text-transform:uppercase;letter-spacing:.02em}
+.rules ul{margin:6px 0 0;padding-left:18px}
+.rules li{margin:3px 0}
+@media (max-width:1040px){
+  .layout{grid-template-columns:1fr}
+  .panel{position:static;order:-1;max-height:none;overflow:visible}
+  .pfilters{grid-template-columns:1fr 1fr}
+  .pfilters .f.search{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .prow{grid-template-columns:minmax(0,1fr) 60px 74px}
+  .prow .s{display:none}
+  .slot{grid-template-columns:22px minmax(0,1fr) 46px 62px 24px}
+}
+</style>
+</head>
+<body>
+<header class="mast tmast">
+  <div class="wrap">
+    <nav class="nav" aria-label="Site"><a class="wm" href="index.html" style="border:0;padding:0;color:#fff;font:800 22px/1 var(--head);letter-spacing:.04em">EPV<b style="color:var(--lime)">.</b></a><a href="index.html">Players</a><a href="trends.html">Trends</a><a href="builder.html" class="on" aria-current="page">Team Builder</a></nav>
+    <div class="kicker">NBA &middot; <b>2026-27</b> season &middot; Salary cap <b id="capk"></b></div>
+    <div class="big">Builder</div>
+    <p class="tag">Build a roster under the real 2026-27 cap rules. See if your payroll lands in the green or the red, and how good the team is on offense, defense and overall.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="layout">
+    <section aria-label="Player pool">
+      <div class="pfilters">
+        <div class="f search"><label for="q">Search</label><input id="q" type="search" placeholder="Player name" autocomplete="off"></div>
+        <div class="f"><label for="team">Team</label><select id="team"></select></div>
+        <div class="f"><label for="pos">Position</label><select id="pos"></select></div>
+        <div class="f"><label for="contract">Contract</label><select id="contract"></select></div>
+        <div class="f"><label for="sort">Sort by</label>
+          <select id="sort"><option value="epv">EPV</option><option value="off">Offense</option><option value="def">Defense</option><option value="sal">Salary, high</option><option value="sall">Salary, low</option><option value="gap">Most underpaid</option><option value="name">Name</option></select></div>
+      </div>
+      <div class="found" id="found"></div>
+      <div id="pool"></div>
+      <div class="rules">
+        <b>Roster rules</b>
+        <ul>
+          <li>13 standard roster spots plus 2 two-way spots, 15 total. The two-way spots are optional and only minimum-contract players (under $3.5M) can fill them.</li>
+          <li>Payroll is capped at the second apron (<span id="r2"></span>). Teams that hit it face the harshest restrictions, so the builder treats it as a hard ceiling.</li>
+          <li>You must always keep enough room to fill out the 13 standard spots at the cheapest contract in the pool (<span id="rmin"></span>). That is what limits how many stars you can stack.</li>
+          <li>Going over the tax line (<span id="rt"></span>) is allowed, but it turns the payroll red and shows an estimated tax bill.</li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Your roster">
+      <div class="ph"><h2>Your roster</h2><div class="cnt" id="cnt">0 / 13 + 2</div></div>
+      <div class="pb">
+        <div class="tools">
+          <select id="preset" aria-label="Start from a real team"></select>
+          <button id="clear" type="button">Clear</button>
+          <button id="share" type="button">Copy link</button>
+        </div>
+        <div class="status idle" id="status"><b>Empty roster</b><span>Add players to begin</span></div>
+        <div class="pay"><b id="payroll">$0.0M</b><span id="paysub"></span></div>
+        <div class="gauge" id="gauge"></div>
+        <div class="msg" id="msg"></div>
+        <div class="warn" id="warn"></div>
+        <div class="ratings">
+          <div class="rt"><div class="k">Offense</div><div class="v" id="rOff">--</div><div class="s" id="rOffS">&nbsp;</div></div>
+          <div class="rt"><div class="k">Defense</div><div class="v" id="rDef">--</div><div class="s" id="rDefS">&nbsp;</div></div>
+          <div class="rt hl"><div class="k">Overall EPV</div><div class="v" id="rEpv">--</div><div class="s" id="rEpvS">&nbsp;</div></div>
+        </div>
+        <div class="mix" id="mix"></div>
+        <div class="slots" id="slots"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>How team ratings work.</b> Offense, defense and overall EPV are each player's score averaged across the roster and weighted by his minutes per game, so the rotation counts more than the end of the bench. The comparison line shows how many of the 30 current teams (using their qualifying players) rate below your roster.</p>
+    <p>Salaries are 2026-27 contracts from Basketball-Reference. Cap, tax and apron figures are the NBA's announced 2026-27 levels. The luxury tax bill is an estimate that assumes a non-repeater team. Players without a listed contract are left out because their salary is unknown.</p>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '') + (t==='-0.0' ? '0.0' : t); };
+const M = n => '$' + (Math.abs(n)/1e6).toFixed(1) + 'M';
+const ctLabel = k => (CT.find(c=>c.key===k)||{label:k}).label;
+const MAXR = 15, MINR = 13;
+const POOL = DATA.filter(d => d.sal != null);
+const BYNAME = Object.fromEntries(POOL.map(d => [d.n, d]));
+const MINFILL = Math.min(...POOL.map(d => d.sal));       // cheapest contract in the pool
+let roster = [];
+const filt = { q:'', team:'all', pos:'all', contract:'all', sort:'epv' };
+
+$('capk').textContent = M(CAP.cap);
+$('r2').textContent = M(CAP.apron2); $('rt').textContent = M(CAP.tax); $('rmin').textContent = M(MINFILL);
+$('team').innerHTML = '<option value="all">All teams</option>' + TEAMS.map(t=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');
+$('pos').innerHTML = '<option value="all">All positions</option>' + ['PG','SG','SF','PF','C'].map(p=>`<option>${p}</option>`).join('');
+$('contract').innerHTML = '<option value="all">All contracts</option>' + CT.filter(c=>c.key!=='No contract listed').map(c=>`<option value="${esc(c.key)}">${esc(c.label)} (${esc(c.desc)})</option>`).join('');
+$('preset').innerHTML = '<option value="">Start from a real team...</option>' + TEAMS.map(t=>`<option value="${esc(t[0])}">${esc(t[1])}</option>`).join('');
+
+const payroll = () => roster.reduce((s,n) => s + BYNAME[n].sal, 0);
+const fillReserve = count => Math.max(0, MINR - count) * MINFILL;
+function whyNot(p){
+  if (roster.includes(p.n)) return 'On your roster';
+  if (roster.length >= MAXR) return 'Roster is full (13 + 2 two-way)';
+  if (roster.length >= MINR && p.ct !== 'Minimum') return 'The last 2 spots are two-way spots: minimum-contract players only';
+  const after = payroll() + p.sal + fillReserve(roster.length + 1);
+  if (after > CAP.apron2) return 'Would leave too little room under the second apron to fill the 13 standard spots';
+  return '';
+}
+function taxBill(over){
+  if (over <= 0) return 0;
+  const rates = [1.5, 1.75, 2.5, 3.25]; let r = 3.25, left = over, tax = 0, i = 0;
+  while (left > 0){ const rate = i < rates.length ? rates[i] : (r += 0.5); const chunk = Math.min(5e6, left); tax += chunk * rate; left -= chunk; i++; }
+  return tax;
+}
+const wavg = (arr, key) => { let s=0,w=0; for (const p of arr){ const m = p.mpg || 1; s += p[key]*m; w += m; } return w ? s/w : 0; };
+const TEAMVALS = (() => { const g = {}; DATA.forEach(d => (g[d.t] = g[d.t] || []).push(d)); const o = {off:[],def:[],epv:[]}; Object.values(g).forEach(a => { o.off.push(wavg(a,'off')); o.def.push(wavg(a,'def')); o.epv.push(wavg(a,'epv')); }); return o; })();
+const below = (v, arr) => arr.filter(x => x < v).length;
+
+function renderGauge(pay){
+  const scaleMax = CAP.apron2 * 1.14;
+  const pct = v => Math.min(100, v / scaleMax * 100);
+  const marks = [['Cap', CAP.cap,''],['Tax', CAP.tax,'u ra'],['Apron 1', CAP.apron1,''],['Apron 2', CAP.apron2,'u la']];
+  $('gauge').innerHTML = `<div class="fill ${pay > CAP.tax ? 'bad' : ''}" style="width:${pct(pay)}%"></div>` + marks.map(m => `<div class="mk ${m[2]}" style="left:${pct(m[1])}%"><label><b>${m[0]}</b>${(m[1]/1e6).toFixed(0)}</label></div>`).join('');
+}
+function renderPanel(){
+  const pay = payroll(), n = roster.length, players = roster.map(x => BYNAME[x]);
+  $('cnt').textContent = Math.min(n, MINR) + ' / ' + MINR + (n > MINR ? ' + ' + (n - MINR) + ' two-way' : ' + 2');
+  $('payroll').textContent = M(pay);
+  $('paysub').textContent = 'roster payroll';
+  renderGauge(pay);
+  const st = $('status'); let cls, big, sub;
+  if (!n){ cls='idle'; big='Empty roster'; sub='Add players to begin'; }
+  else if (pay <= CAP.cap){ cls='good'; big='Green: under the cap'; sub = M(CAP.cap - pay) + ' of cap space'; }
+  else if (pay <= CAP.tax){ cls='good'; big='Green: over cap, under tax'; sub = M(CAP.tax - pay) + ' below the tax line'; }
+  else if (pay <= CAP.apron1){ cls='bad'; big='Red: over the tax'; sub = 'Est. tax bill ' + M(taxBill(pay - CAP.tax)); }
+  else { cls='bad'; big='Red: over the 1st apron'; sub = 'Est. tax bill ' + M(taxBill(pay - CAP.tax)); }
+  st.className = 'status ' + cls; st.innerHTML = `<b>${big}</b><span>${sub}</span>`;
+  // ratings
+  const setR = (id, sid, key, arr) => {
+    if (!n){ $(id).textContent = '--'; $(id).className='v'; $(sid).innerHTML = '&nbsp;'; return; }
+    const v = wavg(players, key); $(id).textContent = fmtE(v); $(id).className = 'v' + (v < 0 ? ' neg' : '');
+    $(sid).textContent = 'beats ' + below(v, arr) + ' of ' + arr.length + ' teams';
+  };
+  setR('rOff','rOffS','off',TEAMVALS.off); setR('rDef','rDefS','def',TEAMVALS.def); setR('rEpv','rEpvS','epv',TEAMVALS.epv);
+  // mix
+  const pc = {}; players.forEach(p => pc[p.p] = (pc[p.p]||0)+1);
+  const cc = {}; players.forEach(p => cc[p.ct] = (cc[p.ct]||0)+1);
+  $('mix').innerHTML = n ? ['PG','SG','SF','PF','C'].map(p => `<span>${p} <b>${pc[p]||0}</b></span>`).join('') + CT.filter(c => cc[c.key]).map(c => `<span>${esc(c.label)} <b>${cc[c.key]}</b></span>`).join('') : '';
+  // warning
+  const w = $('warn'); const notes = [];
+  if (n && n < MINR) notes.push('Add ' + (MINR - n) + ' more player' + (MINR-n===1?'':'s') + ' to fill the 13 standard roster spots. Payroll shown is before filling those spots.');
+  if (n && pay < CAP.floor) notes.push('Below the ' + M(CAP.floor) + ' salary floor. A real team would owe the shortfall of ' + M(CAP.floor - pay) + ' to its players.');
+  w.className = 'warn' + (notes.length ? ' show' : ''); w.innerHTML = notes.map(esc).join('<br>');
+  // slots
+  let html = '';
+  for (let i = 0; i < MAXR; i++){
+    const p = players[i];
+    const opt = i >= MINR ? ' opt' : '';
+    if (p) html += `<div class="slot"><div class="n">${i+1}</div><div class="nm"><b>${esc(p.n)}</b><span>${esc(p.t)} / ${esc(p.p)} / ${esc(ctLabel(p.ct))}</span></div><div class="e ${p.epv<0?'pos-neg':''}">${fmtE(p.epv)}</div><div class="s">${M(p.sal)}</div><button data-rm="${esc(p.n)}" aria-label="Remove ${esc(p.n)}">&times;</button></div>`;
+    else html += `<div class="slot empty${opt}"><div class="n">${i+1}</div><div class="nm"><b>${i>=MINR?'Two-way spot':'Open spot'}</b><span>${i>=MINR?'minimum contracts only, optional':'standard roster spot'}</span></div><div></div><div></div><div></div></div>`;
+  }
+  $('slots').innerHTML = html;
+  $('slots').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { roster = roster.filter(x => x !== b.dataset.rm); sync(); });
+  writeHash();
+}
+const sorters = {
+  epv:(a,b)=>b.epv-a.epv, off:(a,b)=>b.off-a.off, def:(a,b)=>b.def-a.def, sal:(a,b)=>b.sal-a.sal, sall:(a,b)=>a.sal-b.sal,
+  gap:(a,b)=>(a.sal-a.exp)-(b.sal-b.exp), name:(a,b)=>a.n.localeCompare(b.n)
+};
+function renderPool(){
+  const needle = filt.q.trim().toLowerCase();
+  const rows = POOL.filter(d => (filt.team==='all'||d.t===filt.team) && (filt.pos==='all'||d.p===filt.pos) && (filt.contract==='all'||d.ct===filt.contract) && (!needle||d.n.toLowerCase().includes(needle))).sort(sorters[filt.sort]);
+  $('found').textContent = rows.length + ' players';
+  $('pool').innerHTML = rows.slice(0, 80).map(d => {
+    const r = whyNot(d), inR = roster.includes(d.n);
+    return `<div class="prow"><div class="nm"><b>${esc(d.n)}</b><span>${esc(d.t)} / ${esc(d.p)} / ${d.a} / ${esc(ctLabel(d.ct))}</span></div>
+      <div class="e ${d.epv<0?'pos-neg':''}">${fmtE(d.epv)}<small>EPV</small></div><div class="s">${M(d.sal)}</div>
+      <button class="add ${inR?'in':''}" data-add="${esc(d.n)}" ${r?'disabled':''} title="${esc(r)}">${inR?'Added':'Add'}</button></div>`;
+  }).join('') + (rows.length > 80 ? `<div class="found" style="padding:14px 0">Showing the first 80. Narrow the filters to see more.</div>` : '');
+  $('pool').querySelectorAll('[data-add]').forEach(b => b.onclick = () => { roster.push(b.dataset.add); sync(); showMsg(''); });
+}
+function showMsg(t){ const m = $('msg'); m.textContent = t; m.className = 'msg' + (t ? ' show' : ''); }
+function sync(){ renderPanel(); renderPool(); }
+function writeHash(){ const h = roster.length ? '#r=' + roster.map(encodeURIComponent).join('~') : ''; history.replaceState(null, '', h || location.pathname + location.search); }
+function readHash(){ const m = location.hash.match(/r=([^&]*)/); if (!m) return; const names = m[1].split('~').map(decodeURIComponent).filter(n => BYNAME[n]).slice(0, MAXR); roster = []; for (const n of names){ const p = BYNAME[n]; if (!whyNot(p)) roster.push(n); } }
+
+['q','team','pos','contract','sort'].forEach(k => $(k).addEventListener('input', e => { filt[k] = e.target.value; renderPool(); }));
+$('clear').onclick = () => { roster = []; $('preset').value = ''; showMsg(''); sync(); };
+$('share').onclick = () => { writeHash(); navigator.clipboard && navigator.clipboard.writeText(location.href).then(() => showMsg('Link copied. Anyone who opens it sees this roster.'), () => showMsg('Copy the address bar to share this roster.')); };
+$('preset').onchange = e => {
+  const t = e.target.value; if (!t) return; roster = []; const msgs = [];
+  POOL.filter(d => d.t === t).sort((a,b) => b.mpg - a.mpg).forEach(p => { const r = whyNot(p); if (!r) roster.push(p.n); else msgs.push(p.n); });
+  showMsg(msgs.length ? 'Left out to stay within the rules: ' + msgs.join(', ') : '');
+  sync();
+};
+readHash(); sync();
+</script>
+</body>
+</html>
