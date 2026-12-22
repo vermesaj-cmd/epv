@@ -27,22 +27,17 @@
     <div class="howgrid">
       <div>
         <h3>What the number means</h3>
-        <p>Eight stats are scaled 0 to 100, blended with the weights shown, then turned into a z-score within the player's position. One standard deviation is 5 EPV points, so 0 is an average player at that position and +5 is one standard deviation above.</p>
-        <p>Players need 20+ games and 12+ minutes per game. Expected salary is the salary sitting at the same EPV rank among players at the same position.</p>
+        <p>EPV is one number for how much a player gives his team in the role he actually plays. It looks at both ends of the floor, scoring and creating on offense and stopping the other team on defense, and blends them into a single rating.</p>
+        <p>0 is an average player at his position. Above 0 is better than average, below 0 is worse, and the scale is wide enough that real stars stand clearly apart.</p>
       </div>
       <div>
-        <h3>Offense &middot; 55%</h3>
-        <div class="w"><span>Offensive Win Shares</span><b>25%</b></div>
-        <div class="w"><span>Offensive Box +/-</span><b>25%</b></div>
-        <div class="w"><span>Offensive Rating</span><b>20%</b></div>
-        <div class="w"><span>VORP</span><b>15%</b></div>
-        <div class="w"><span>Usage %</span><b>15%</b></div>
+        <h3>Fair to every position</h3>
+        <p>A center is only ever compared with centers, a point guard with point guards. That way a rim protector is not judged by a guard's yardstick, and the rating shows who is excelling at his job, not who happens to play a glamorous one.</p>
       </div>
       <div>
-        <h3>Defense &middot; 45%</h3>
-        <div class="w"><span>Defensive Win Shares</span><b>35%</b></div>
-        <div class="w"><span>Defensive Box +/-</span><b>35%</b></div>
-        <div class="w"><span>Defensive Rating (inverted)</span><b>30%</b></div>
+        <h3>Who is rated, and expected pay</h3>
+        <p>Players need 20+ games and 12+ minutes per game to be rated. Expected salary is the salary sitting at the same EPV rank among players at the same position, so you can see who is paid above or below what their production earns.</p>
+        <p>The exact method behind EPV is the author's own and is not published.</p>
       </div>
     </div>
   </div>
@@ -128,6 +123,7 @@ const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '')
   Object.values(by).forEach(g => rank(g, 'qP'));
 })();
 const EXT = Math.max(...DATA.map(d=>Math.abs(d.epv)));
+(function(){ const g={}; DATA.forEach(d=>(g[d.p]=g[d.p]||[]).push(d)); Object.values(g).forEach(arr=>{ arr.sort((x,y)=>y.epv-x.epv||x.rk-y.rk).forEach((d,i)=>{ d.pr=i+1; d.pn=arr.length; }); }); })();
 const DEF = { q:'', team:'all', pos:'all', contract:'all', tier:'all', sort:'epv', basis:'L' };
 const state = Object.assign({}, DEF);
 const open = new Set();
@@ -209,11 +205,9 @@ function render(){
       </button>
       <div class="detail">
         <div class="dblock"><h4>Offense ${fmtE(d.off)}</h4>
-          <div class="kv"><span>Offensive rating</span><b>${d.s.ortg}</b></div><div class="kv"><span>Offensive BPM</span><b>${d.s.obpm}</b></div>
-          <div class="kv"><span>Offensive win shares</span><b>${d.s.ows}</b></div><div class="kv"><span>Usage %</span><b>${d.s.usg}</b></div></div>
+          <div class="kv"><span>Rating on the offensive end</span><b>${fmtE(d.off)}</b></div><div class="kv"><span>Rank at his position</span><b>#${d.pr} of ${d.pn}</b></div></div>
         <div class="dblock"><h4>Defense ${fmtE(d.def)}</h4>
-          <div class="kv"><span>Defensive rating</span><b>${d.s.drtg}</b></div><div class="kv"><span>Defensive BPM</span><b>${d.s.dbpm}</b></div>
-          <div class="kv"><span>Defensive win shares</span><b>${d.s.dws}</b></div><div class="kv"><span>VORP (both ends)</span><b>${d.s.vorp}</b></div></div>
+          <div class="kv"><span>Rating on the defensive end</span><b>${fmtE(d.def)}</b></div><div class="kv"><span>Overall EPV</span><b>${fmtE(d.epv)}</b></div></div>
         <div class="dblock"><h4>Role and contract</h4>
           <div class="kv"><span>Games / minutes</span><b>${d.g} / ${d.mpg}</b></div><div class="kv"><span>Contract type</span><b>${esc(d.ct)}</b></div>
           <div class="kv"><span>Actual salary</span><b>${fmtM(d.sal)}</b></div><div class="kv"><span>Expected salary</span><b>${fmtM(d.exp)}</b></div></div>
