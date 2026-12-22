@@ -205,9 +205,11 @@ function render(){
       </button>
       <div class="detail">
         <div class="dblock"><h4>Offense ${fmtE(d.off)}</h4>
-          <div class="kv"><span>Rating on the offensive end</span><b>${fmtE(d.off)}</b></div><div class="kv"><span>Rank at his position</span><b>#${d.pr} of ${d.pn}</b></div></div>
+          <div class="kv"><span>Offensive rating</span><b>${d.s.ortg}</b></div><div class="kv"><span>Offensive BPM</span><b>${d.s.obpm}</b></div>
+          <div class="kv"><span>Offensive win shares</span><b>${d.s.ows}</b></div><div class="kv"><span>Usage %</span><b>${d.s.usg}</b></div></div>
         <div class="dblock"><h4>Defense ${fmtE(d.def)}</h4>
-          <div class="kv"><span>Rating on the defensive end</span><b>${fmtE(d.def)}</b></div><div class="kv"><span>Overall EPV</span><b>${fmtE(d.epv)}</b></div></div>
+          <div class="kv"><span>Defensive rating</span><b>${d.s.drtg}</b></div><div class="kv"><span>Defensive BPM</span><b>${d.s.dbpm}</b></div>
+          <div class="kv"><span>Defensive win shares</span><b>${d.s.dws}</b></div><div class="kv"><span>VORP (both ends)</span><b>${d.s.vorp}</b></div></div>
         <div class="dblock"><h4>Role and contract</h4>
           <div class="kv"><span>Games / minutes</span><b>${d.g} / ${d.mpg}</b></div><div class="kv"><span>Contract type</span><b>${esc(d.ct)}</b></div>
           <div class="kv"><span>Actual salary</span><b>${fmtM(d.sal)}</b></div><div class="kv"><span>Expected salary</span><b>${fmtM(d.exp)}</b></div></div>
