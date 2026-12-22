@@ -174,14 +174,26 @@ function render(){
   if (state.tier!=='all') bits.push(TIERS[+state.tier] + (state.basis==='L' ? ' of the league' : ' at the position'));
   $('found').innerHTML = '<b>' + rows.length + '</b> players' + (bits.length ? ' / ' + esc(bits.join(' / ')) : '');
 
-  if (!rows.length){ $('list').innerHTML = '<div class="empty">No players match these filters.</div>'; return; }
+    const showUn = state.tier==='all' && (state.team!=='all' || needle);
+  const un = !showUn ? [] : UNRATED.filter(d =>
+    (state.team==='all' || d.t===state.team) && (state.pos==='all' || d.p===state.pos) && (state.contract==='all' || d.ct===state.contract) &&
+    (!needle || d.n.toLowerCase().includes(needle))
+  ).sort((a,b)=>(a.np-b.np)||(a.gn-b.gn)||(a.mn-b.mn)||a.n.localeCompare(b.n));
+  const unHTML = !un.length ? '' : `<section class="unrated"><div class="uhead"><h3>Not yet rated</h3><p>${un.length} on the roster, still short of 20 games or 12 minutes a game. When a player gets there, the Monday update adds him and re-scores every player.</p></div>` + un.map(d => {
+    const need = d.np ? '<b>Has not played</b>' : [d.gn>0 ? `<b>${d.gn} more game${d.gn===1?'':'s'}</b> needed` : '', d.mn>0 ? `<b>${d.mn.toFixed(1)} MPG</b> needed (now ${d.mpg.toFixed(1)})` : ''].filter(Boolean).join(' &middot; ');
+    return `<div class="urow"><div class="nm"><b>${esc(d.n)}</b><span>${esc(d.t)}${d.p ? ' / ' + esc(d.p) : ''}${d.a ? ' / ' + d.a : ''} / ${esc(ctLabel(d.ct))}</span></div>
+      <div class="uneed">${need}<i class="ubar"><u style="width:${Math.min(100, d.g/20*100)}%"></u></i></div>
+      <div class="r n">${d.g} G<br>${d.mpg.toFixed(1)} MPG</div><div class="r n">${d.sal==null ? esc(ctLabel(d.ct)) : fmtM(d.sal)}</div></div>`;
+  }).join('') + '</section>';
+
+  if (!rows.length){ $('list').innerHTML = '<div class="empty">No rated players match these filters.</div>' + unHTML; return; }
 
   $('list').innerHTML = rows.map(d => {
     const q = d[qkey], noSal = d.sal==null, gap = noSal ? 0 : d.sal - d.exp;
     const w = Math.min(50, Math.abs(d.epv)/EXT*50);
     const fill = d.epv>=0 ? `left:50%;width:${w}%;background:var(--green2)` : `right:50%;width:${w}%;background:var(--brick)`;
     const cls = noSal ? 'fair' : gap<0 ? 'under' : gap>0 ? 'over' : 'fair';
-    const lab = noSal ? 'No contract listed' : gap<0 ? 'Underpaid' : gap>0 ? 'Overpaid' : 'Fair';
+    const lab = noSal ? ctLabel(d.ct) : gap<0 ? 'Underpaid' : gap>0 ? 'Overpaid' : 'Fair';
     const isOpen = open.has(d.n);
     return `<article class="row${isOpen?' open':''}" data-n="${esc(d.n)}">
       <button class="main" aria-expanded="${isOpen}">
@@ -207,7 +219,7 @@ function render(){
           <div class="kv"><span>Actual salary</span><b>${fmtM(d.sal)}</b></div><div class="kv"><span>Expected salary</span><b>${fmtM(d.exp)}</b></div></div>
       </div>
     </article>`;
-  }).join('');
+  }).join('') + unHTML;
 }
 
 $('list').addEventListener('click', e => {

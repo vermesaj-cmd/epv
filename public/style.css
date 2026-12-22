@@ -131,3 +131,17 @@ footer b{color:#fff}
 .nav a.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
 @media (max-width:720px){.nav .wm{width:100%;margin-bottom:6px}}
 .sub-h{font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#9fc4b2;margin:14px 0 0}
+
+/* ---- not yet rated (players page) ---- */
+.unrated{margin-top:30px;border-top:2px solid var(--green);padding-top:6px}
+.uhead h3{font:700 28px/1 var(--head);text-transform:uppercase;letter-spacing:.02em;margin:14px 0 6px;color:var(--green)}
+.uhead p{margin:0 0 8px;font:400 13.5px/1.45 var(--sans);color:var(--mute);max-width:640px}
+.urow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) 100px 120px;gap:14px;align-items:center;padding:12px 6px;border-bottom:1px solid var(--rule)}
+.urow .nm b{font:600 16px var(--sans);color:var(--ink);display:block}
+.urow .nm span{font:500 11.5px var(--mono);color:var(--mute)}
+.uneed{font:400 13.5px var(--sans);color:var(--body)}.uneed b{font-weight:700;color:var(--ink)}
+.ubar{display:block;height:4px;background:var(--wash);margin-top:7px;position:relative}
+.ubar u{position:absolute;left:0;top:0;bottom:0;background:var(--green2);text-decoration:none}
+.urow .r{text-align:right;font:500 13px var(--mono);color:var(--body)}
+@media(max-width:760px){.urow{grid-template-columns:1fr 1fr;gap:6px 12px}.urow .uneed{grid-column:1/-1;order:3}.urow .r{text-align:left}}
+.urow .nm span{white-space:normal;overflow:visible;text-overflow:clip}
