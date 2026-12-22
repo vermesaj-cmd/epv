@@ -240,7 +240,7 @@ const POS = ["PG","SG","SF","PF","C"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtM = n => { if (n==null) return 'N/A'; const a = Math.abs(n); return (n<0?'-':'') + '$' + (a>=1e6 ? (a/1e6).toFixed(1)+'M' : Math.round(a/1e3)+'K'); };
-const fmtE = n => (n>0?'+':'') + n.toFixed(1);
+const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '') + (t==='-0.0' ? '0.0' : t); };
 
 (function assign(){
   const rank = (arr, key) => { arr.sort((a,b)=>b.epv-a.epv||a.rk-b.rk); arr.forEach((d,i)=>{ d[key]=Math.min(3,Math.floor(i*4/arr.length)); }); };
