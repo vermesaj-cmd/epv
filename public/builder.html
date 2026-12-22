@@ -126,6 +126,7 @@
         <b>Roster rules</b>
         <ul>
           <li>13 standard roster spots plus 2 two-way spots, 15 total. The two-way spots are optional and only minimum-contract players (under $3.5M) can fill them.</li>
+          <li>At most 3 max-level contracts ($41.2M and up) and at most 4 players over $30M, since no real team carries more.</li>
           <li>Payroll is capped at the second apron (<span id="r2"></span>). Teams that hit it face the harshest restrictions, so the builder treats it as a hard ceiling.</li>
           <li>You must always keep enough room to fill out the 13 standard spots at the cheapest contract in the pool (<span id="rmin"></span>). That is what limits how many stars you can stack.</li>
           <li>Going over the tax line (<span id="rt"></span>) is allowed, but it turns the payroll red and shows an estimated tax bill.</li>
@@ -191,6 +192,9 @@ const fillReserve = count => Math.max(0, MINR - count) * MINFILL;
 function whyNot(p){
   if (roster.includes(p.n)) return 'On your roster';
   if (roster.length >= MAXR) return 'Roster is full (13 + 2 two-way)';
+  const pl = roster.map(n => BYNAME[n]);
+  if (p.sal >= CAP.maxLine && pl.filter(x => x.sal >= CAP.maxLine).length >= CAP.maxN) return 'Roster already has ' + CAP.maxN + ' max contracts';
+  if (p.sal >= CAP.bigLine && pl.filter(x => x.sal >= CAP.bigLine).length >= CAP.bigN) return 'Roster already has ' + CAP.bigN + ' players over $30M';
   if (roster.length >= MINR && p.ct !== 'Minimum') return 'The last 2 spots are two-way spots: minimum-contract players only';
   const after = payroll() + p.sal + fillReserve(roster.length + 1);
   if (after > CAP.apron2) return 'Would leave too little room under the second apron to fill the 13 standard spots';

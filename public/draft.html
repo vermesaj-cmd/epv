@@ -136,7 +136,7 @@ aside.roster .ph span{font:600 13px var(--mono);color:var(--lime)}
 <footer>
   <div class="wrap">
     <p><b>How it works.</b> Each round deals three players from the pool. The mix of rounds is balanced behind the scenes so you never face a run of max-contract rounds. Only contracts are visible until the reveal.</p>
-    <p>The game keeps every draft finishable: it holds back enough room under the second apron (<span id="fa2"></span>) for the cheapest players still available in each remaining round, and any pick that would break that is disabled. Going over the tax line turns your payroll red and adds an estimated tax bill, which assumes a non-repeater team. Everyone who plays the same date, or opens the same shared link, gets the same spins.</p>
+    <p>Rosters stay realistic: at most 3 max-level contracts ($41.2M and up) and at most 4 players over $30M, since no real team carries more. The game also keeps every draft finishable: it holds back enough room under the second apron (<span id="fa2"></span>) for the cheapest players still available in each remaining round, and any pick that would break that is disabled. Going over the tax line turns your payroll red and adds an estimated tax bill, which assumes a non-repeater team. Everyone who plays the same date, or opens the same shared link, gets the same spins.</p>
   </div>
 </footer>
 
@@ -187,7 +187,14 @@ function reserveAfter(g, round, exclude){
   return sum;
 }
 const LIMIT = CAP.apron2;
-const affordable = (g, p) => payroll(g) + p.sal + reserveAfter(g, g.round, p.n) <= LIMIT;
+// realistic roster limits: no team stacks more than a few max-level contracts
+function starReason(g, p){
+  const pl = g.roster.map(n => BYNAME[n]);
+  if (p.sal >= CAP.maxLine && pl.filter(x => x.sal >= CAP.maxLine).length >= CAP.maxN) return 'Your roster already has ' + CAP.maxN + ' max contracts.';
+  if (p.sal >= CAP.bigLine && pl.filter(x => x.sal >= CAP.bigLine).length >= CAP.bigN) return 'Your roster already has ' + CAP.bigN + ' players over $30M.';
+  return '';
+}
+const affordable = (g, p) => !starReason(g, p) && payroll(g) + p.sal + reserveAfter(g, g.round, p.n) <= LIMIT;
 function drawOptions(g, round, attempt){
   const r = rng(g.seed + '-r' + round + '-a' + attempt);
   const taken = new Set(g.roster);
@@ -217,10 +224,10 @@ const below = (v, arr) => arr.filter(x => x < v).length;
 function bestHindsight(g){
   const opts = g.log.map(l => l.opts.map(n => BYNAME[n]));
   let best = -1e9, bestPath = null; const path = new Array(ROUNDS), used = new Set();
-  (function dfs(r, pay, se, sm){
+  (function dfs(r, pay, se, sm, mx, bg){
     if (r === ROUNDS){ const v = se / sm; if (v > best){ best = v; bestPath = path.slice(); } return; }
-    for (let i = 0; i < 3; i++){ const p = opts[r][i]; if (!p || used.has(p.n) || pay + p.sal > LIMIT) continue; used.add(p.n); path[r] = p; dfs(r + 1, pay + p.sal, se + p.epv * p.mpg, sm + p.mpg); used.delete(p.n); }
-  })(0, 0, 0, 0);
+    for (let i = 0; i < 3; i++){ const p = opts[r][i]; if (!p || used.has(p.n) || pay + p.sal > LIMIT) continue; const isMx = p.sal >= CAP.maxLine ? 1 : 0, isBg = p.sal >= CAP.bigLine ? 1 : 0; if (mx + isMx > CAP.maxN || bg + isBg > CAP.bigN) continue; used.add(p.n); path[r] = p; dfs(r + 1, pay + p.sal, se + p.epv * p.mpg, sm + p.mpg, mx + isMx, bg + isBg); used.delete(p.n); }
+  })(0, 0, 0, 0, 0, 0);
   return { value: best, path: bestPath };
 }
 
@@ -273,13 +280,14 @@ function rosterHTML(g){
     rows.push(p ? `<div class="rrow"><div class="n">${i+1}</div><div><b>${esc(p.n)}</b><span>${esc(p.p)} / ${p.a} / ${esc(ctLabel(p.ct))}</span></div><div class="s">${M(p.sal)}</div></div>`
                : `<div class="rrow empty"><div class="n">${i+1}</div><div><b>Round ${i+1}</b><span>${i === g.round ? 'on the clock' : 'to come'}</span></div><div></div></div>`); }
   const pc = {}; g.roster.forEach(n => pc[BYNAME[n].p] = (pc[BYNAME[n].p] || 0) + 1);
-  return `<aside class="roster"><div class="ph"><h3>Your picks</h3><span>${g.roster.length} / ${ROUNDS}</span></div>${rows.join('')}<div class="pos">${['PG','SG','SF','PF','C'].map(p => `<span>${p} <b>${pc[p]||0}</b></span>`).join('')}</div></aside>`;
+  const pls = g.roster.map(n => BYNAME[n]), mxn = pls.filter(x => x.sal >= CAP.maxLine).length, bgn = pls.filter(x => x.sal >= CAP.bigLine).length;
+  return `<aside class="roster"><div class="ph"><h3>Your picks</h3><span>${g.roster.length} / ${ROUNDS}</span></div>${rows.join('')}<div class="pos">${['PG','SG','SF','PF','C'].map(p => `<span>${p} <b>${pc[p]||0}</b></span>`).join('')}</div><div class="pos"><span>Max contracts <b>${mxn} / ${CAP.maxN}</b></span><span>$30M+ contracts <b>${bgn} / ${CAP.bigN}</b></span></div></aside>`;
 }
 function cardsHTML(g){
   if (!g.spun) return `<div class="ready"><p>Round ${g.round + 1} of ${ROUNDS}. Ready when you are.</p><button class="btn" id="spin">Spin</button></div>`;
   return `<div class="cards">` + g.opts.map((p,i) => {
     const ok = affordable(g, p);
-    return `<div class="card land ${ok ? '' : 'dim'}"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.t)} / ${esc(p.p)} / age ${p.a}</div>${bandChip(p)}<div class="sal">${M(p.sal)}</div><div class="why">${ok ? '' : 'Would push you past the second apron or leave too little room for the rounds still to come.'}</div><button class="btn sm" data-pick="${i}" ${ok ? '' : 'disabled'}>Draft him</button></div>`;
+    return `<div class="card land ${ok ? '' : 'dim'}"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.t)} / ${esc(p.p)} / age ${p.a}</div>${bandChip(p)}<div class="sal">${M(p.sal)}</div><div class="why">${ok ? '' : (starReason(g, p) || 'Would push you past the second apron or leave too little room for the rounds still to come.')}</div><button class="btn sm" data-pick="${i}" ${ok ? '' : 'disabled'}>Draft him</button></div>`;
   }).join('') + `</div><div class="actions"><button class="btn ghost sm" id="respin" ${g.respins ? '' : 'disabled'}>Re-spin (${g.respins} left)</button><small>Ratings are hidden until all 13 picks are made.</small></div>`;
 }
 function renderDraft(){
@@ -325,7 +333,7 @@ function renderResults(revealed){
   const beats = below(epv, TEAMVALS.epv);
   const pc = {}; players.forEach(p => pc[p.p] = (pc[p.p] || 0) + 1);
   const balanced = ((pc.PG||0) + (pc.SG||0)) >= 2 && ((pc.PF||0) + (pc.C||0)) >= 2;
-  const gap = hind.value - epv;
+  const gap = (hind.path ? hind.value : epv) - epv;
   const rows = players.map((p,i) => {
     const l = g.log[i], others = l.opts.filter(n => n !== p.n).map(n => BYNAME[n]);
     const bestOpt = [p].concat(others).sort((a,b) => b.epv - a.epv)[0];
@@ -336,7 +344,7 @@ function renderResults(revealed){
   }).join('');
   const link = location.href;
   app.innerHTML = `<section class="res">
-    <div class="hero"><div><h2>${revealed ? 'Your team' : 'Draft complete'}</h2><p>${revealed ? `Your roster rates ${fmtE(epv)} overall and beats ${beats} of 30 current teams. From these exact spins, the best possible picks would have scored ${fmtE(hind.value)}.` : `All 13 picks are in and your payroll lands at ${M(pay)}. The ratings have been hidden the whole time. Ready?`}</p></div>
+    <div class="hero"><div><h2>${revealed ? 'Your team' : 'Draft complete'}</h2><p>${revealed ? `Your roster rates ${fmtE(epv)} overall and beats ${beats} of 30 current teams. From these exact spins, the best possible picks would have scored ${fmtE(hind.path ? hind.value : epv)}.` : `All 13 picks are in and your payroll lands at ${M(pay)}. The ratings have been hidden the whole time. Ready?`}</p></div>
       <div class="score"><div class="hl"><div class="k">Overall EPV</div><div class="v ${revealed && epv < 0 ? 'neg' : ''}">${revealed ? fmtE(epv) : '--'}</div><div class="s">${revealed ? 'beats ' + beats + ' of 30 teams' : '&nbsp;'}</div></div>
       <div><div class="k">Offense</div><div class="v">${revealed ? fmtE(off) : '--'}</div><div class="s">${revealed ? 'beats ' + below(off, TEAMVALS.off) + ' of 30' : '&nbsp;'}</div></div>
       <div><div class="k">Defense</div><div class="v">${revealed ? fmtE(def) : '--'}</div><div class="s">${revealed ? 'beats ' + below(def, TEAMVALS.def) + ' of 30' : '&nbsp;'}</div></div></div></div>
