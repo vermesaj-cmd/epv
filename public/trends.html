@@ -105,7 +105,7 @@
 
 <footer>
   <div class="wrap">
-    <p><b>How trends work.</b> Every Monday the site saves a snapshot of every player's EPV. Once four weeks of snapshots exist, this page compares today's EPV against the snapshot from at least four weeks ago and ranks the changes. Only players who qualify in both snapshots (20+ games, 12+ minutes per game) are compared.</p>
+    <p><b>How trends work.</b> Every Monday the site saves a snapshot of every player's EPV. Trends update once a month: each report compares the latest snapshot with the one from four weeks earlier and ranks the changes. Only players who qualify in both snapshots (20+ games, 12+ minutes per game) are compared.</p>
     <p>Team trends average each team's qualifying players, weighted by minutes per game. Trades, injuries and roster moves change a team's number as well as performance.</p>
   </div>
 </footer>
@@ -123,35 +123,39 @@ const state = { metric:1, view:'players' };   // 1=overall EPV, 2=offense, 3=def
 const METRICS = [null, 'Overall EPV', 'Offense', 'Defense'];
 const TEAMNAME = Object.fromEntries(TEAMS);
 
-fetch('history.json', {cache:'no-cache'}).then(r => r.json()).then(init).catch(() => lockedView([]));
+fetch('history.json', {cache:'no-cache'}).then(r => r.json()).then(init).catch(() => lockedView(null));
+const long = t => new Date(t).toLocaleDateString('en-US', { month:'long', day:'numeric', timeZone:'UTC' });
 
+/* A monthly report is due every 28 days after the first snapshot. The newest report compares the first
+   snapshot on or after its due date with the snapshot from the previous report. */
 function init(H){
   const snaps = (H.snapshots || []).slice().sort((a,b) => a.d < b.d ? -1 : 1);
-  if (!snaps.length) return lockedView(snaps);
-  const latest = snaps[snaps.length-1], latestT = day(latest.d);
-  const older = snaps.filter(s => latestT - day(s.d) >= WINDOW*MS);
-  if (!older.length) return lockedView(snaps);
-  const base = older[older.length-1];
-  window.__trend = { latest, base };
+  if (!snaps.length) return lockedView(null);
+  const first = day(snaps[0].d);
+  const snapOn = k => snaps.find(s => day(s.d) >= first + k*WINDOW*MS);
+  let k = 0;
+  while (snapOn(k+1) && snapOn(k+1) !== snapOn(k)) k++;
+  if (k < 1) return lockedView(first);
+  window.__trend = { latest: snapOn(k), base: snapOn(k-1), next: first + (k+1)*WINDOW*MS };
   unlockedView();
 }
 
 /* ---------- locked ---------- */
-function lockedView(snaps){
-  const first = snaps.length ? day(snaps[0].d) : Date.now();
-  const last = snaps.length ? day(snaps[snaps.length-1].d) : Date.now();
-  const elapsed = Math.max(0, Math.min(WINDOW, Math.round((last - first)/MS)));
-  const target = first + WINDOW*MS;
+function lockedView(first){
+  const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const base = first == null ? today : first;
+  const elapsed = Math.max(0, Math.min(WINDOW, Math.round((today - base)/MS)));
+  const target = base + WINDOW*MS;
   const cells = Array.from({length:WINDOW}, (_,i) => `<i class="${i < elapsed ? 'f' : i === elapsed ? 'today' : ''}"></i>`).join('');
   const ghostRows = (up) => [1,2,3,4,5].map((n,i) => `<div class="grow"><div class="n">${n}</div><div><div class="sk" style="width:${[78,64,71,58,66][i]}%"></div><div class="sk s"></div></div><div class="tbd">${up?'+':'-'}TBD</div></div>`).join('');
   const bars = ['ATL','BOS','DEN','LAL','OKC','SAS'].map((t,i) => { const w=[34,22,42,15,38,28][i]; const left = i%2===0; return `<div class="tb"><div class="t">TBD</div><div class="b"><i style="${left?'left:50%':'right:50%'};width:${w}%"></i></div><div class="v">--</div></div>`; }).join('');
   root.innerHTML = `
   <section class="lock">
     <div class="lockhead"><h2>Trends unlock in four weeks<span class="loading"><i></i><i></i><i></i></span></h2>
-      <div class="when">${snaps.length ? 'Tracking since ' + pretty(first) + ' &middot; unlocks ' + pretty(target) : 'Collecting the first snapshot'}</div></div>
+      <div class="when">Unlocks ${long(target)}</div></div>
     <p class="lockp">EPV needs a month of history before it can say who is really rising or falling. Until then the page is collecting weekly snapshots of every player. One week of games is mostly noise, four weeks starts to look like a trend.</p>
-    <div class="meter" aria-label="${elapsed} of ${WINDOW} days collected">${cells}</div>
-    <div class="window"><b>Day ${Math.min(WINDOW, elapsed + 1)} of ${WINDOW}</b> &middot; ${snaps.length} snapshot${snaps.length===1?'':'s'} saved</div>
+    <div class="meter" aria-label="${Math.min(WINDOW, elapsed + 1)} of ${WINDOW} days">${cells}</div>
+    <div class="window"><b>Day ${Math.min(WINDOW, elapsed + 1)} of ${WINDOW}</b></div>
     <div class="ghosts">
       <div class="gcol up"><h3>Risers <em>COMING SOON</em></h3><div class="cap">Biggest EPV gains over the last four weeks</div>${ghostRows(true)}</div>
       <div class="gcol dn"><h3>Fallers <em>COMING SOON</em></h3><div class="cap">Biggest EPV drops over the last four weeks</div>${ghostRows(false)}</div>
@@ -200,7 +204,7 @@ function renderUnlocked(){
       <div class="mtabs" role="group" aria-label="View"><button data-v="players" class="${state.view==='players'?'on':''}">Players</button><button data-v="teams" class="${state.view==='teams'?'on':''}">Teams</button></div>
       <div class="mtabs" role="group" aria-label="Metric" style="margin:0">${[1,2,3].map(m=>`<button data-m="${m}" class="${state.metric===m?'on':''}">${METRICS[m]}</button>`).join('')}</div>
     </div>
-    <div class="window">Window: <b>${pretty(day(base.d))} to ${pretty(day(latest.d))}</b> (${days} days)</div>${body}`;
+    <div class="window">Last update: <b>${long(day(latest.d))}</b> &middot; Next update: <b>${long(window.__trend.next)}</b> &middot; compared with ${long(day(base.d))} (${days} days earlier)</div>${body}`;
   root.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { state.view = b.dataset.v; renderUnlocked(); });
   root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { state.metric = +b.dataset.m; renderUnlocked(); });
 }
