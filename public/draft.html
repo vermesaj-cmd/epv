@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EPV | Spin Draft 2026-27</title>
-<meta name="description" content="Spin for three comparable players each round, pick one using only contracts, stay under the cap, then reveal your team's EPV.">
+<meta name="description" content="Spin for three players each round, pick one using only contracts, manage the cap and aprons, then reveal your team's EPV.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b3b2c'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='800' text-anchor='middle' fill='%23cfe84a' font-family='Arial Narrow,Arial'%3EE%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,12 +32,17 @@
 .round h2{margin:0;font:800 clamp(34px,5vw,52px)/.9 var(--head);text-transform:uppercase}
 .round .tier{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--green2);text-align:right}
 .round .tier span{display:block;color:var(--mute);font-weight:400;letter-spacing:.04em;text-transform:none;margin-top:3px}
-.budget{margin:16px 0 4px}
+.budget{margin:34px 0 4px}
 .bar2{display:flex;height:18px;background:var(--wash);border:1px solid var(--rule2);position:relative}
 .bar2 i{display:block;height:100%}
 .bar2 .spent{background:var(--good)}
+.bar2 .spent.bad{background:var(--bad)}
+.bar2 .mk{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.bar2 .mk label{position:absolute;top:26px;left:50%;transform:translateX(-50%);font:600 9.5px/1 var(--mono);color:var(--ink);white-space:nowrap;letter-spacing:.04em}
+.bar2 .mk.d label{top:-17px}
+.bar2 .mk.ra label{left:auto;right:-1px;transform:none}
 .bar2 .resv{background:repeating-linear-gradient(135deg,#c9cfc7 0 5px,#e1e5de 5px 10px)}
-.blabels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:8px;font:500 12px var(--mono);color:var(--mute)}
+.blabels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:20px;font:500 12px var(--mono);color:var(--mute)}
 .blabels b{color:var(--ink)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:22px 0 14px;min-height:250px}
 .card{border:2px solid var(--ink);background:var(--paper);padding:16px 14px 14px;display:flex;flex-direction:column;gap:6px;position:relative}
@@ -122,7 +127,7 @@ aside.roster .ph span{font:600 13px var(--mono);color:var(--lime)}
     <nav class="nav" aria-label="Site"><a class="wm" href="index.html" style="border:0;padding:0;color:#fff;font:800 22px/1 var(--head);letter-spacing:.04em">EPV<b style="color:var(--lime)">.</b></a><a href="index.html">Players</a><a href="draft.html" class="on" aria-current="page">Spin Draft</a><a href="trends.html">Trends</a></nav>
     <div class="kicker">NBA &middot; <b>2026-27</b> season &middot; Salary cap <b id="capk"></b></div>
     <div class="big">Spin Draft</div>
-    <p class="tag">Spin for three comparable players, pick one using only their contract, and try to build a great team without blowing the cap. Ratings stay hidden until the end.</p>
+    <p class="tag">Spin for three players, pick one using only their contract, and build the best team you can within the cap rules. Ratings stay hidden until the end.</p>
   </div>
 </header>
 
@@ -130,8 +135,8 @@ aside.roster .ph span{font:600 13px var(--mono);color:var(--lime)}
 
 <footer>
   <div class="wrap">
-    <p><b>How it is built.</b> The 13 rounds are a fixed mix of tiers (2 franchise, 3 star, 3 starter, 3 rotation, 2 bench) shuffled into a random order, so you never get a run of max-level rounds. Each spin shows three players from the same EPV tier who are neighbors in the rankings, so they are close in quality. Only contracts are visible until the reveal.</p>
-    <p>The game keeps your budget alive: it holds back enough cap room for the cheapest players still available in every remaining round, and any pick that would break that is disabled. A draft is always finishable under the cap. Everyone who plays the same date, or opens the same shared link, gets the same spins.</p>
+    <p><b>How it works.</b> Each round deals three players from the pool. The mix of rounds is balanced behind the scenes so you never face a run of max-contract rounds. Only contracts are visible until the reveal.</p>
+    <p>The game keeps every draft finishable: it holds back enough room under the second apron (<span id="fa2"></span>) for the cheapest players still available in each remaining round, and any pick that would break that is disabled. Going over the tax line turns your payroll red and adds an estimated tax bill, which assumes a non-repeater team. Everyone who plays the same date, or opens the same shared link, gets the same spins.</p>
   </div>
 </footer>
 
@@ -142,7 +147,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmtE = n => { const t = n.toFixed(1); return (n>0 && t!=='0.0' ? '+' : '') + (t==='-0.0' ? '0.0' : t); };
 const M = n => '$' + (Math.abs(n)/1e6).toFixed(1) + 'M';
 const ctLabel = k => (CT.find(c=>c.key===k)||{label:k}).label;
-$('capk').textContent = M(CAP.cap);
+$('capk').textContent = M(CAP.cap); $('fa2').textContent = M(CAP.apron2);
 
 /* ---------- pool and tiers ---------- */
 const POOL = DATA.filter(d => d.sal != null).sort((a,b) => b.epv - a.epv || a.n.localeCompare(b.n));
@@ -181,7 +186,8 @@ function reserveAfter(g, round, exclude){
   for (const t in need){ const sal = TIERS[t].list.filter(p => !taken.has(p.n)).map(p => p.sal).sort((a,b) => a-b); for (let i = 0; i < need[t]; i++) sum += (sal[i] != null ? sal[i] : 0); }
   return sum;
 }
-const affordable = (g, p) => payroll(g) + p.sal + reserveAfter(g, g.round, p.n) <= CAP.cap;
+const LIMIT = CAP.apron2;
+const affordable = (g, p) => payroll(g) + p.sal + reserveAfter(g, g.round, p.n) <= LIMIT;
 function drawOptions(g, round, attempt){
   const r = rng(g.seed + '-r' + round + '-a' + attempt);
   const taken = new Set(g.roster);
@@ -213,11 +219,23 @@ function bestHindsight(g){
   let best = -1e9, bestPath = null; const path = new Array(ROUNDS), used = new Set();
   (function dfs(r, pay, se, sm){
     if (r === ROUNDS){ const v = se / sm; if (v > best){ best = v; bestPath = path.slice(); } return; }
-    for (let i = 0; i < 3; i++){ const p = opts[r][i]; if (!p || used.has(p.n) || pay + p.sal > CAP.cap) continue; used.add(p.n); path[r] = p; dfs(r + 1, pay + p.sal, se + p.epv * p.mpg, sm + p.mpg); used.delete(p.n); }
+    for (let i = 0; i < 3; i++){ const p = opts[r][i]; if (!p || used.has(p.n) || pay + p.sal > LIMIT) continue; used.add(p.n); path[r] = p; dfs(r + 1, pay + p.sal, se + p.epv * p.mpg, sm + p.mpg); used.delete(p.n); }
   })(0, 0, 0, 0);
   return { value: best, path: bestPath };
 }
 
+function zoneOf(pay){
+  if (pay <= CAP.cap) return { label:'Under the cap', bad:false };
+  if (pay <= CAP.tax) return { label:'Over the cap, under the tax', bad:false };
+  if (pay <= CAP.apron1) return { label:'Over the tax line', bad:true };
+  return { label:'Over the first apron', bad:true };
+}
+function taxBill(over){
+  if (over <= 0) return 0;
+  const rates = [1.5, 1.75, 2.5, 3.25]; let r = 3.25, left = over, tax = 0, i = 0;
+  while (left > 0){ const rate = i < rates.length ? rates[i] : (r += 0.5); const chunk = Math.min(5e6, left); tax += chunk * rate; left -= chunk; i++; }
+  return tax;
+}
 /* ---------- rendering ---------- */
 const app = $('app');
 let spinning = false;
@@ -227,8 +245,8 @@ function renderIntro(){
   app.innerHTML = `<section class="intro">
     <h2>Build a roster one spin at a time</h2>
     <div class="steps">
-      <div><b>1. Spin</b><p>Every round shows three players from the same EPV tier. You see their name, position, age and contract. Their EPV is hidden.</p></div>
-      <div><b>2. Pick one</b><p>Choose with your basketball brain and your cap sheet. You get 2 re-spins in the whole draft. The game never lets you spend yourself out of the cap, but real teams must also reach the salary floor.</p></div>
+      <div><b>1. Spin</b><p>Every round deals three players. You see their name, position, age and contract. Their EPV is hidden.</p></div>
+      <div><b>2. Pick one</b><p>Choose with your basketball brain and your cap sheet. You get 2 re-spins in the whole draft. You can go over the cap, the tax line and the first apron, but never past the second apron, and real teams must also reach the salary floor.</p></div>
       <div><b>3. Reveal</b><p>After 13 picks the ratings appear: your team's offense, defense and overall EPV, how it ranks against the real teams, and what the best picks would have been.</p></div>
     </div>
     <div class="cta"><button class="btn" id="startDaily">Play today's draft</button><button class="btn ghost" id="startRandom">Random draft</button><small>Today's draft is the same for everyone who plays it.</small></div>
@@ -240,11 +258,15 @@ function renderIntro(){
 function start(seed){ G = newGame(seed); history.replaceState(null, '', '#s=' + G.seed); renderDraft(); }
 
 function budgetHTML(g){
-  const pay = payroll(g), reserve = reserveAfter(g, g.round - 1 + 0, null);
-  const cap = CAP.cap, spentW = pay / cap * 100, resW = Math.min(100 - spentW, reserve / cap * 100);
-  const free = Math.max(0, cap - pay - reserve);
-  return `<div class="budget"><div class="bar2"><i class="spent" style="width:${spentW}%"></i><i class="resv" style="width:${resW}%"></i></div>
-    <div class="blabels"><span>Spent <b>${M(pay)}</b></span><span>Held back for later rounds <b>${M(reserve)}</b></span><span>Free to spend <b>${M(free)}</b></span><span>Cap <b>${M(cap)}</b></span></div></div>`;
+  const pay = payroll(g), reserve = reserveAfter(g, g.round - 1, null), lim = LIMIT;
+  const pct = v => Math.max(0, Math.min(100, v / lim * 100));
+  const green = Math.min(pay, CAP.tax), red = Math.max(0, pay - CAP.tax);
+  const resW = Math.min(100 - pct(pay), reserve / lim * 100);
+  const free = Math.max(0, lim - pay - reserve), z = zoneOf(pay);
+  const marks = [['Cap', CAP.cap, ''], ['Tax', CAP.tax, 'd ra'], ['Apr 1', CAP.apron1, ''], ['Apr 2', CAP.apron2, 'd ra']];
+  return `<div class="budget"><div class="bar2"><i class="spent" style="width:${pct(green)}%"></i><i class="spent bad" style="width:${pct(red)}%"></i><i class="resv" style="width:${resW}%"></i>${marks.map(m => `<div class="mk ${m[2]}" style="left:${pct(m[1])}%"><label>${m[0]}</label></div>`).join('')}</div>
+    <div class="blabels"><span>Spent <b>${M(pay)}</b></span><span>Held back <b>${M(reserve)}</b></span><span>Room to spend <b>${M(free)}</b></span><span class="${z.bad ? 'neg' : ''}"><b>${z.label}</b>${pay > CAP.tax ? ' &middot; est. tax ' + M(taxBill(pay - CAP.tax)) : ''}</span></div>
+    <div class="blabels" style="margin-top:4px"><span>Cap ${M(CAP.cap)}</span><span>Tax ${M(CAP.tax)}</span><span>Apron 1 ${M(CAP.apron1)}</span><span>Apron 2 ${M(CAP.apron2)}</span></div></div>`;
 }
 function rosterHTML(g){
   const rows = []; for (let i = 0; i < ROUNDS; i++){ const n = g.roster[i], p = n && BYNAME[n];
@@ -254,16 +276,16 @@ function rosterHTML(g){
   return `<aside class="roster"><div class="ph"><h3>Your picks</h3><span>${g.roster.length} / ${ROUNDS}</span></div>${rows.join('')}<div class="pos">${['PG','SG','SF','PF','C'].map(p => `<span>${p} <b>${pc[p]||0}</b></span>`).join('')}</div></aside>`;
 }
 function cardsHTML(g){
-  if (!g.spun) return `<div class="ready"><p>Round ${g.round + 1} is a <b>${esc(TIERS[g.order[g.round]].name)}</b> round.</p><button class="btn" id="spin">Spin</button></div>`;
+  if (!g.spun) return `<div class="ready"><p>Round ${g.round + 1} of ${ROUNDS}. Ready when you are.</p><button class="btn" id="spin">Spin</button></div>`;
   return `<div class="cards">` + g.opts.map((p,i) => {
     const ok = affordable(g, p);
-    return `<div class="card land ${ok ? '' : 'dim'}"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.t)} / ${esc(p.p)} / age ${p.a}</div>${bandChip(p)}<div class="sal">${M(p.sal)}</div><div class="why">${ok ? '' : 'Would leave too little cap room for the rounds still to come.'}</div><button class="btn sm" data-pick="${i}" ${ok ? '' : 'disabled'}>Draft him</button></div>`;
+    return `<div class="card land ${ok ? '' : 'dim'}"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.t)} / ${esc(p.p)} / age ${p.a}</div>${bandChip(p)}<div class="sal">${M(p.sal)}</div><div class="why">${ok ? '' : 'Would push you past the second apron or leave too little room for the rounds still to come.'}</div><button class="btn sm" data-pick="${i}" ${ok ? '' : 'disabled'}>Draft him</button></div>`;
   }).join('') + `</div><div class="actions"><button class="btn ghost sm" id="respin" ${g.respins ? '' : 'disabled'}>Re-spin (${g.respins} left)</button><small>Ratings are hidden until all 13 picks are made.</small></div>`;
 }
 function renderDraft(){
-  const g = G, tier = TIERS[g.order[g.round]];
+  const g = G;
   app.innerHTML = `<div class="stage"><section>
-    <div class="round"><h2>Round ${g.round + 1} <small style="font-size:.45em;color:var(--mute);font-family:var(--mono);letter-spacing:.06em">of ${ROUNDS}</small></h2><div class="tier">${esc(tier.name)} tier<span>${esc(tier.desc)}</span></div></div>
+    <div class="round"><h2>Round ${g.round + 1} <small style="font-size:.45em;color:var(--mute);font-family:var(--mono);letter-spacing:.06em">of ${ROUNDS}</small></h2><div class="tier">${esc(zoneOf(payroll(g)).label)}<span>Payroll ${M(payroll(g))}</span></div></div>
     ${budgetHTML(g)}
     <div id="board">${cardsHTML(g)}</div>
   </section>${rosterHTML(g)}</div>`;
@@ -308,17 +330,17 @@ function renderResults(revealed){
     const l = g.log[i], others = l.opts.filter(n => n !== p.n).map(n => BYNAME[n]);
     const bestOpt = [p].concat(others).sort((a,b) => b.epv - a.epv)[0];
     const tag = bestOpt.n === p.n ? '<span class="tag best">Best of the three</span>' : '<span class="tag miss">' + esc(bestOpt.n) + ' was higher</span>';
-    return `<div class="prow2"><div class="n">${i+1}</div><div class="nm"><b>${esc(p.n)}</b><span>${esc(p.t)} / ${esc(p.p)} / ${esc(TIERS[TIERIDX[p.n]].name)} tier</span></div>
+    return `<div class="prow2"><div class="n">${i+1}</div><div class="nm"><b>${esc(p.n)}</b><span>${esc(p.t)} / ${esc(p.p)} / age ${p.a}</span></div>
       <div class="sal">${M(p.sal)}</div><div class="ev ${revealed ? '' : 'hid'} ${p.epv < 0 ? 'neg' : ''}" data-ev>${revealed ? fmtE(p.epv) : '???'}</div>
       <div class="pass">${tag}<br>Passed on: ${others.map(o => `<b>${esc(o.n)}</b> ${revealed ? fmtE(o.epv) : '???'} (${M(o.sal)})`).join(', ')}</div></div>`;
   }).join('');
   const link = location.href;
   app.innerHTML = `<section class="res">
-    <div class="hero"><div><h2>${revealed ? 'Your team' : 'Draft complete'}</h2><p>${revealed ? `Your roster rates ${fmtE(epv)} overall and beats ${beats} of 30 current teams. From these exact spins, the best possible picks would have scored ${fmtE(hind.value)}.` : `All 13 picks are in, with ${M(CAP.cap - pay)} of cap room to spare. The ratings have been hidden the whole time. Ready?`}</p></div>
+    <div class="hero"><div><h2>${revealed ? 'Your team' : 'Draft complete'}</h2><p>${revealed ? `Your roster rates ${fmtE(epv)} overall and beats ${beats} of 30 current teams. From these exact spins, the best possible picks would have scored ${fmtE(hind.value)}.` : `All 13 picks are in and your payroll lands at ${M(pay)}. The ratings have been hidden the whole time. Ready?`}</p></div>
       <div class="score"><div class="hl"><div class="k">Overall EPV</div><div class="v ${revealed && epv < 0 ? 'neg' : ''}">${revealed ? fmtE(epv) : '--'}</div><div class="s">${revealed ? 'beats ' + beats + ' of 30 teams' : '&nbsp;'}</div></div>
       <div><div class="k">Offense</div><div class="v">${revealed ? fmtE(off) : '--'}</div><div class="s">${revealed ? 'beats ' + below(off, TEAMVALS.off) + ' of 30' : '&nbsp;'}</div></div>
       <div><div class="k">Defense</div><div class="v">${revealed ? fmtE(def) : '--'}</div><div class="s">${revealed ? 'beats ' + below(def, TEAMVALS.def) + ' of 30' : '&nbsp;'}</div></div></div></div>
-    <div class="chips"><span class="chip2 ok">Under the cap: ${M(pay)} of ${M(CAP.cap)}</span><span class="chip2 ${pay >= CAP.floor ? 'ok' : 'no'}">${pay >= CAP.floor ? 'Above the salary floor' : 'Below the ' + M(CAP.floor) + ' floor: owes ' + M(CAP.floor - pay)}</span><span class="chip2 ${balanced ? 'ok' : 'no'}">${balanced ? 'Balanced roster' : 'Thin at guard or big'}</span>${revealed ? `<span class="chip2 ${gap < 0.05 ? 'ok' : 'no'}">${gap < 0.05 ? 'Perfect draft' : fmtE(gap).replace('+','') + ' EPV left on the table'}</span>` : ''}</div>
+    <div class="chips"><span class="chip2 ${zoneOf(pay).bad ? 'no' : 'ok'}">${zoneOf(pay).label}: ${M(pay)}</span>${pay > CAP.tax ? `<span class="chip2 no">Est. tax bill ${M(taxBill(pay - CAP.tax))}</span>` : ''}<span class="chip2 ${pay >= CAP.floor ? 'ok' : 'no'}">${pay >= CAP.floor ? 'Above the salary floor' : 'Below the ' + M(CAP.floor) + ' floor: owes ' + M(CAP.floor - pay)}</span><span class="chip2 ${balanced ? 'ok' : 'no'}">${balanced ? 'Balanced roster' : 'Thin at guard or big'}</span>${revealed ? `<span class="chip2 ${gap < 0.05 ? 'ok' : 'no'}">${gap < 0.05 ? 'Perfect draft' : fmtE(gap).replace('+','') + ' EPV left on the table'}</span>` : ''}</div>
     ${revealed ? '' : '<div class="revealbar"><button class="btn" id="reveal">Reveal the ratings</button></div>'}
     <div class="thd"><div>#</div><div>Player</div><div>Contract</div><div>EPV</div><div>Round review</div></div>${rows}
     <div class="revealbar"><button class="btn" id="again">Draft again</button> <button class="btn ghost" id="copy">Copy my result</button><div class="actions" style="justify-content:center;margin-top:12px"><small id="copied"></small></div></div>
