@@ -145,3 +145,6 @@ footer b{color:#fff}
 .urow .r{text-align:right;font:500 13px var(--mono);color:var(--body)}
 @media(max-width:760px){.urow{grid-template-columns:1fr 1fr;gap:6px 12px}.urow .uneed{grid-column:1/-1;order:3}.urow .r{text-align:left}}
 .urow .nm span{white-space:normal;overflow:visible;text-overflow:clip}
+
+footer a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+footer a:hover{color:var(--lime)}
